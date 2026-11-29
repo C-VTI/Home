@@ -186,6 +186,8 @@ button.secondary {
   border-radius: 14px;
   padding: 14px 16px 16px;
   min-width: 0;
+  overflow: hidden; /* Inhalt darf nie über das Widget hinausragen */
+  overflow-wrap: anywhere;
 }
 
 .widget[data-light] {
@@ -466,7 +468,7 @@ input[type="range"] {
 /* News */
 .news-featured {
   display: grid;
-  grid-template-columns: 40% 1fr;
+  grid-template-columns: 40% minmax(0, 1fr);
   gap: 12px;
   color: var(--fg);
   text-decoration: none;
@@ -514,6 +516,8 @@ input[type="range"] {
 }
 
 .news-list a {
+  flex: 1;
+  min-width: 0; /* sonst wird der Link nie schmaler als sein Text → Widget zu breit */
   color: var(--fg);
   text-decoration: none;
   overflow: hidden;
