@@ -92,6 +92,16 @@ Eine selbst gebaute Startseite in der Cloud, die auf allen Geräten (MacBook, PC
 | F-UI-01 | Themes, z. B. „Terminal" (grüne Schrift auf schwarzem Hintergrund). | K |
 | F-UI-02 | Eigene Hintergrundbilder hochladen. | K |
 
+### 2.9 Website-Watcher (Zukunft, noch nicht spezifiziert)
+
+Ein Widget, das Webseiten regelmässig prüft und Änderungen meldet, z. B. neue Events bei einem Anbieter, ob ein Produkt an Lager ist, ob freie Wohnungen ausgeschrieben sind. Die Details werden später spezifiziert. Für Architektur und Hosting gilt aber schon jetzt:
+
+| ID | Anforderung | Prio |
+|----|-------------|------|
+| F-WATCH-01 | Website-Watcher als Widget. | Später |
+| F-WATCH-02 | Architektur und Hosting müssen zeitgesteuerte Hintergrund-Jobs ermöglichen, unabhängig davon, ob ein Benutzer die Seite offen hat. | M |
+| F-WATCH-03 | Architektur und Hosting dürfen das spätere Abrufen von Seiten, die JavaScript benötigen, nicht ausschliessen (Headless-Browser). | S |
+
 ## 3. Nicht-funktionale Anforderungen
 
 | ID | Anforderung | Prio |
@@ -101,7 +111,7 @@ Eine selbst gebaute Startseite in der Cloud, die auf allen Geräten (MacBook, PC
 | NF-03 | Öffentlich im Internet erreichbar unter einer eigenen Subdomain, nur über HTTPS. | M |
 | NF-04 | Passwörter werden nur als sicherer Hash gespeichert (z. B. Argon2/bcrypt). | M |
 | NF-05 | Schutz gegen Passwort-Raten (Rate-Limiting bei Login, Registrierung und Passwort-Reset). | M |
-| NF-06 | Betrieb in der Cloud; Kosten möglichst im Gratis-Bereich bzw. innerhalb des vorhandenen Azure-Guthabens. | S |
+| NF-06 | Betrieb in der Cloud; Kosten möglichst im Gratis-Bereich von Cloudflare (Workers-Paid-Plan für 5 $/Monat ist akzeptabel, falls nötig – noch zu bestätigen). | S |
 | NF-07 | Die Seite ist als Homepage im Browser verwendbar und lädt schnell. | M |
 
 ## 4. Abgrenzung (nicht im Umfang)
@@ -128,24 +138,34 @@ Eine selbst gebaute Startseite in der Cloud, die auf allen Geräten (MacBook, PC
 | E-09 | Wetter | [Open-Meteo](https://open-meteo.com): kostenlos für nicht-kommerzielle Nutzung, kein API-Key, nutzt u. a. das MeteoSchweiz-Modell, inkl. Orts-Suche (Geocoding). | Einfach, ohne Registrierung, gute Daten für die Schweiz. |
 | E-10 | News | Start mit dem RSS-Feed von SRF News. | |
 | E-11 | Icon-Bibliotheken | Kandidaten: [Lucide](https://lucide.dev) / [Tabler Icons](https://tabler.io/icons) (allgemeine Symbole), [Simple Icons](https://simpleicons.org) (Marken-Logos), [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (Self-Hosting-Apps wie Plex, Synology, Home Assistant). Lizenzen vor Verwendung prüfen. | Frei nutzbar, decken Heimnetz-Geräte und Apps ab. |
+| E-12 | Registrierung | Offen für alle, vorerst keine Einschränkung (kein Einladungscode, kein Captcha). | Bei Missbrauch später nachrüsten. |
+| E-13 | Cloud-Anbieter | **Cloudflare**: Workers (Backend/API, Cron-Jobs), D1 (Datenbank), R2 (Hintergrundbilder, Icons), eigene Subdomain. Der Website-Watcher wird als eigene Komponente gebaut, damit er bei Bedarf (Headless-Browser, IP-Blockierungen) z. B. als Docker-Container auf das NAS zu Hause umziehen kann. | Grosszügiger Gratis-Bereich, kaum Wartung, Cron-Jobs integriert; nicht vom Visual-Studio-Guthaben abhängig. |
+| E-14 | Bearbeitungsmodus | Layout (Drag & Drop, Widgets hinzufügen/entfernen) nur in einem expliziten Bearbeiten-Modus. | Kein versehentliches Verschieben. |
+| E-15 | Bearbeiten auf dem iPhone | Das Layout muss auf dem iPhone nicht bearbeitbar sein. Inhalte von Widgets (Bookmarks, Notizen, Einstellungen) müssen auf dem iPhone bearbeitet werden können. | Layout wird am grossen Bildschirm gemacht, Inhalte auch unterwegs. |
+| E-16 | Domain | `home.vti.earth`. Die Domain `vti.earth` liegt bei Hosttech; der Eintrag wird dort als CNAME (oder A-Record) erstellt. Umsetzung siehe O-27. | |
+| E-17 | Tech-Stack | TypeScript durchgehend, Frontend mit React. | |
+| E-18 | DNS-Anbindung | DNS bleibt bei Hosttech. CNAME `home.vti.earth` → `<projekt>.pages.dev`. Frontend und API laufen auf **Cloudflare Pages** (API als Pages Functions); Cron-Jobs (News, Watcher) laufen in einem separaten Worker ohne eigene Domain. Beide nutzen dieselbe D1-Datenbank und denselben R2-Speicher. | Kein DNS-Umzug parallel zur Mail-Migration zu Proton; späterer Umzug zu Cloudflare-DNS bleibt möglich. |
+| E-19 | E-Mail-Versand | [Resend](https://resend.com), Absender-Domain `vti.earth` (z. B. `noreply@vti.earth`). DNS-Einträge (SPF/DKIM) bei Hosttech; Resend nutzt dafür eigene Einträge (Subdomain `send` und `resend._domainkey`), die die Mail-Einträge der Hauptdomain (Proton) nicht berühren. | Gratis-Bereich reicht, einfache Integration in Workers. |
+| E-20 | Neue Benutzer | Nach der Registrierung erscheint eine leere Seite. | Vorlage mit Beispiel-Widgets eventuell später. |
 
 ---
 
 ## 6. Offene Fragen (zu besprechen)
 
 ### 6.1 Betrieb & Hosting
-- **O-01 Cloud-Anbieter:** Azure (vorhandenes Visual-Studio-Guthaben) oder eine Alternative wie Cloudflare (Workers + D1 + R2, grosszügiger Gratis-Bereich) oder ein kleiner VPS (z. B. Hetzner)? *Hinweis:* Das Azure-Guthaben einer Visual-Studio-Subscription ist laut Lizenz für Entwicklung und Test gedacht und endet mit der Subscription.
-- **O-02 E-Mail-Versand** für Registrierung und Passwort-Reset: welcher Dienst (z. B. Azure Communication Services, Resend, Postmark)? Von welcher Absender-Adresse?
+- ~~**O-01 Cloud-Anbieter**~~ → entschieden: Cloudflare, siehe E-13.
+- ~~**O-02 E-Mail-Versand**~~ → entschieden, siehe E-19.
+- ~~**O-27 DNS-Anbindung an Cloudflare**~~ → entschieden, siehe E-18.
 - **O-03 Backup:** Wie werden Daten und hochgeladene Bilder gesichert? Export/Import als JSON für Benutzer?
 
 ### 6.2 Benutzer & Sicherheit
-- **O-04 Offene Registrierung:** Jeder im Internet kann sich registrieren. Soll das eingeschränkt werden (Einladungscode, Captcha, E-Mail-Bestätigung Pflicht)?
+- ~~**O-04 Offene Registrierung**~~ → entschieden, siehe E-12.
 - **O-05 Benutzername:** Ist die E-Mail-Adresse der Benutzername, oder gibt es einen separaten Namen?
-- **O-06 Leere Seite:** Was sieht ein neuer Benutzer nach der Registrierung – leere Seite oder eine Vorlage mit Beispiel-Widgets?
+- ~~**O-06 Leere Seite**~~ → entschieden, siehe E-20.
 
 ### 6.3 Layout
-- **O-07 Bearbeitungsmodus:** Drag & Drop immer aktiv oder nur in einem „Bearbeiten"-Modus (verhindert versehentliches Verschieben, besonders auf dem iPhone)?
-- **O-08 Bearbeiten auf dem iPhone:** Soll man auch auf dem iPhone Widgets verschieben und Bookmarks bearbeiten können, oder nur anzeigen?
+- ~~**O-07 Bearbeitungsmodus**~~ → entschieden, siehe E-14.
+- ~~**O-08 Bearbeiten auf dem iPhone**~~ → entschieden, siehe E-15.
 
 ### 6.4 Bookmarks
 - **O-09 Tooltip/Beschreibung:** Soll beim Hovern eine Beschreibung erscheinen (wie im Beispiel bei SBB)?
@@ -181,4 +201,4 @@ Eine selbst gebaute Startseite in der Cloud, die auf allen Geräten (MacBook, PC
 - **O-25** Uhr/Datum, Kalender (Google/iCloud), To-do-Liste, Aktien/Währungen. Welche davon sind interessant – jetzt oder später?
 
 ### 6.12 Technik
-- **O-26 Technologie-Stack:** Bevorzugte Sprache/Frameworks? Hängt eng mit O-01 zusammen.
+- **O-26 Technologie-Stack:** TypeScript und React sind entschieden (E-17). Offen: Backend-Framework für Workers (Vorschlag: Hono), Drag-&-Drop-Bibliothek (z. B. dnd-kit), Datenbankzugriff (z. B. Drizzle ORM für D1).

@@ -23,12 +23,24 @@ Eine selbst betriebene Startseite für den Browser, die auf allen Geräten (MacB
 - **Login** mit Benutzername/Passwort, Inhalte pro Benutzer, synchron auf allen Geräten
 - **Themes** (z. B. „Terminal": grün auf schwarz) und hochladbare Hintergründe
 
+## Hosting
+
+Cloudflare, erreichbar unter `home.vti.earth` (CNAME bei Hosttech → Cloudflare Pages):
+
+- **Pages:** Frontend und API (Pages Functions)
+- **Worker:** Cron-Jobs (News-Feeds, später Website-Watcher)
+- **D1:** Datenbank
+- **R2:** Dateien (Hintergrundbilder, Icons)
+
+## Technologie
+
+TypeScript, React (Frontend), Cloudflare Pages Functions und Workers (Backend).
+
 ## Nächste Schritte
 
-1. Offene Fragen in [requirements.md](requirements.md#5-offene-fragen-zu-besprechen) klären
-2. Hosting und Technologie-Stack festlegen
-3. Grobes Design / Datenmodell entwerfen
-4. Erste Version (MVP) umsetzen
+1. Offene Fragen in [requirements.md](requirements.md#6-offene-fragen-zu-besprechen) klären
+2. Grobes Design / Datenmodell entwerfen
+3. Erste Version (MVP) umsetzen
 
 ## Repository
 
