@@ -129,13 +129,35 @@ form {
   margin: 18px 0 0;
 }
 
+/* Menüleiste als "Pille" rechts oben – mit eigenem Hintergrund, damit sie auf jedem Bild lesbar bleibt */
 .topbar {
   display: flex;
-  gap: 16px;
-  justify-content: flex-end;
+  gap: 12px;
   align-items: center;
-  color: var(--muted);
-  margin-bottom: 16px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 16px auto;
+  padding: 6px 8px 6px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--fg);
+}
+
+.topbar > .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar .icon-button {
+  color: var(--fg);
+  opacity: 0.8;
+}
+
+.topbar .icon-button:hover {
+  opacity: 1;
 }
 
 .empty {
@@ -274,6 +296,11 @@ button.secondary {
 
 .topbar .icon-button {
   padding: 6px;
+}
+
+[data-theme="terminal"] .topbar {
+  border: 1px solid var(--border);
+  border-radius: 2px;
 }
 
 fieldset {
