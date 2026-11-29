@@ -1184,18 +1184,17 @@ input[type="range"] {
   filter: saturate(0.55);
 }
 
-/* Schneekappe oben auf jedem Widget */
+/* Schneekappe: hügelig, in der Mitte dick, an den Seiten über die Ecken abfallend, kleine Tropfen unten */
 [data-theme="winter"] .drag-slot::before {
   content: "";
   position: absolute;
   z-index: 1;
-  top: -4px;
-  left: 10px;
-  right: 10px;
-  height: 9px;
-  border-radius: 10px 10px 6px 6px;
-  background: #fff;
-  box-shadow: 0 2px 3px rgb(60 90 130 / 0.25);
+  top: -10px;
+  left: -3px;
+  right: -3px;
+  height: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23dfe9f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url%28%23s%29' stroke='%23a9bfd8' stroke-width='.6' d='M0 30 C-1 21 3 13 13 10 C22 7 30 5 44 5 C58 5 64 1 82 2 C98 3 106 6 122 5 C140 4 150 0 170 1 C190 2 198 6 216 5 C236 4 246 1 266 2 C284 3 292 6 310 5 C330 4 340 1 360 2 C380 3 394 5 410 7 C424 9 434 13 437 19 C440 24 440 27 440 30 C436 29 433 25 430 21 C426 18 418 17 410 17 C404 17 401 18 399 21 C397 24 393 24 392 20 C390 17 380 17 360 17 C330 17 310 18 290 17 C278 17 274 18 272 21 C270 24 265 24 264 20 C263 17 250 17 230 17 C200 17 170 18 150 17 C140 17 137 18 136 20 C134 22 131 22 130 19 C129 17 110 17 90 17 C60 17 40 17 26 18 C17 19 12 22 9 25 C6 28 3 30 0 30 Z'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  filter: drop-shadow(0 2px 2px rgb(60 90 130 / 0.22));
   pointer-events: none;
 }
 
