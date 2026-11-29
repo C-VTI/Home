@@ -2,7 +2,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { sessions, users } from "../db/schema";
-import type { AppEnv, User } from "../env";
+import type { AppEnv } from "../env";
 import { DUMMY_HASH, hashPassword, verifyPassword } from "../lib/crypto";
 import {
   consumeEmailToken,
@@ -13,6 +13,7 @@ import {
 } from "../lib/email";
 import { allow } from "../lib/rateLimit";
 import { createSession, destroySession, requireUser } from "../lib/session";
+import { userPayload } from "../lib/user";
 import { json } from "../lib/validate";
 
 /*
@@ -33,7 +34,6 @@ const password = z.string().min(8).max(128);
 const token = z.string().min(20).max(100);
 
 
-const publicUser = (u: User) => ({ id: u.id, email: u.email, theme: u.theme });
 const clientIp = (c: { req: { header: (name: string) => string | undefined } }) =>
   c.req.header("CF-Connecting-IP") ?? "local";
 
@@ -96,7 +96,7 @@ export const auth = new Hono<AppEnv>()
         .returning();
       await c.var.db.delete(sessions).where(eq(sessions.userId, userId));
       await createSession(c, userId);
-      return c.json({ user: publicUser(user!) });
+      return c.json({ user: await userPayload(c.var.db, user!) });
     },
   )
 
@@ -112,7 +112,7 @@ export const auth = new Hono<AppEnv>()
     if (!user?.passwordHash || !valid) return c.json({ error: "invalid_credentials" }, 401);
 
     await createSession(c, user.id);
-    return c.json({ user: publicUser(user) });
+    return c.json({ user: await userPayload(c.var.db, user) });
   })
 
   .post("/logout", async (c) => {
@@ -120,7 +120,7 @@ export const auth = new Hono<AppEnv>()
     return c.body(null, 204);
   })
 
-  .get("/me", requireUser, (c) => c.json({ user: publicUser(c.var.user) }))
+  .get("/me", requireUser, async (c) => c.json({ user: await userPayload(c.var.db, c.var.user) }))
 
   /** Passwort ändern. Andere Geräte werden abgemeldet, dieses bleibt angemeldet. */
   .post(

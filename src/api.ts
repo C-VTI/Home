@@ -1,4 +1,12 @@
-export type User = { id: string; email: string; theme: "light" | "dark" | "terminal" };
+export type Theme = "light" | "dark" | "terminal";
+
+export type User = {
+  id: string;
+  email: string;
+  theme: Theme;
+  /** Version des Hintergrundbilds (Zeitstempel) oder null = keins */
+  background: number | null;
+};
 
 export class ApiError extends Error {
   constructor(
@@ -32,6 +40,7 @@ const messages: Record<string, string> = {
   invalid_credentials: "Wrong email or password.",
   invalid_token: "This link is invalid or has expired. Please request a new one.",
   rate_limited: "Too many attempts. Please wait a while and try again.",
+  too_large: "The image is too large.",
   unauthorized: "Please sign in again.",
 };
 

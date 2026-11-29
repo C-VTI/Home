@@ -22,7 +22,7 @@ export function WidgetFrame(props: {
   return (
     <section
       className={`widget widget-${widget.type} size-${widget.size ?? "auto"}${editing ? " editing" : ""}`}
-      data-light={widget.color && isLight(widget.color) ? "" : undefined}
+      data-tone={widget.color ? (isLight(widget.color) ? "light" : "dark") : undefined}
       style={style}
     >
       <header
@@ -51,7 +51,7 @@ export function WidgetFrame(props: {
   );
 }
 
-/** Helle Hintergrundfarbe → dunkle Schrift. */
+/** Helle eigene Farbe → dunkle Schrift, dunkle eigene Farbe → helle Schrift (unabhängig vom Theme). */
 function isLight(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   return 0.299 * r! + 0.587 * g! + 0.114 * b! > 160;

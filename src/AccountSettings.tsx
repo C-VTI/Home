@@ -5,7 +5,7 @@ import { PasswordInput, useSubmit } from "./auth/AuthPage";
 /** Passwort ändern und Konto löschen (F-AUTH-06). */
 export function AccountSettings({ onDeleted }: { onDeleted: () => void }) {
   return (
-    <section className="settings">
+    <section className="settings-group">
       <h2>Account</h2>
       <ChangePassword />
       <DeleteAccount onDeleted={onDeleted} />

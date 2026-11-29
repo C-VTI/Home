@@ -6,7 +6,7 @@ Adresse: https://home.vti.earth
 
 ## Status
 
-🟡 **In Arbeit** – Anmeldung, alle Widgets (Bookmarks, Notizen, Suche, Wetter, News) und Drag & Drop funktionieren. Es fehlen Themes und Hintergrundbild. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
+🟡 **In Arbeit** – Anmeldung, alle Widgets (Bookmarks, Notizen, Suche, Wetter, News) und Drag & Drop funktionieren. Themes (Light, Dark, Terminal) und Hintergrundbild sind eingebaut. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
 
 ## Architektur
 
@@ -16,7 +16,7 @@ Adresse: https://home.vti.earth
 | API | Hono auf Cloudflare Pages Functions |
 | Cron-Jobs | Cloudflare Worker (später, für den Website-Watcher) |
 | Datenbank | Cloudflare D1 mit Drizzle |
-| Dateien | Cloudflare R2 |
+| Hintergrundbild | In D1 gespeichert (im Browser verkleinert) |
 | E-Mail | Resend |
 | Wetter | Open-Meteo, direkt aus dem Browser abgefragt |
 | Favicons | Von der API ermittelt, im Cloudflare-Cache gespeichert |
@@ -28,7 +28,7 @@ Adresse: https://home.vti.earth
 src/                 Frontend (React)
 functions/api/       Einstieg für Cloudflare Pages Functions → server/app.ts
 server/app.ts        API (Hono), alle Routen unter /api
-server/routes/       auth, widgets, feed (RSS/Atom), favicon
+server/routes/       auth, widgets, settings (Theme, Hintergrund), feed (RSS/Atom), favicon
 src/page/            Seite, Spalten-Layout, Widget-Rahmen und -Einstellungen
 src/widgets/         Die einzelnen Widget-Typen
 server/db/schema.ts  Datenmodell (Drizzle) – Tabellen sind dort kommentiert
@@ -36,7 +36,7 @@ shared/              Typen für Frontend und API (z. B. Widget-Einstellungen)
 migrations/          SQL-Migrationen, erzeugt aus dem Schema
 ```
 
-**Datenmodell:** `users` → `sessions`, `email_tokens`, `widgets` → `bookmarks`; dazu `feed_cache` und `rate_limits`. Die typabhängigen Einstellungen eines Widgets (Notiztext, Wetter-Ort, Feed-URL, Suchmaschine) stehen als JSON in `widgets.config`. Farbe und Transparenz sind eigene Spalten pro Widget; Theme und Hintergrundbild gehören zum Benutzer.
+**Datenmodell:** `users` → `sessions`, `email_tokens`, `backgrounds`, `widgets` → `bookmarks`; dazu `feed_cache` und `rate_limits`. Die typabhängigen Einstellungen eines Widgets (Notiztext, Wetter-Ort, Feed-URL, Suchmaschine) stehen als JSON in `widgets.config`. Farbe und Transparenz sind eigene Spalten pro Widget; Theme und Hintergrundbild gehören zum Benutzer.
 
 ## Entwicklung
 
@@ -65,4 +65,4 @@ APP_URL=http://localhost:5173
 
 ## Nächste Schritte
 
-1. Themes (Light, Dark, Terminal) und Hintergrundbild
+1. Rückmeldungen aus dem Alltag einarbeiten

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { AccountSettings } from "./AccountSettings";
 import { api, ApiError, type User } from "./api";
+import { Appearance } from "./Appearance";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
 import { Page } from "./page/Page";
+import { applyTheme, backgroundUrl } from "./theme";
 
 /** Links aus E-Mails: /verify?token=… und /reset?token=… */
 function emailLink() {
@@ -26,6 +28,10 @@ export function App() {
       .catch((err) => (err instanceof ApiError && err.status === 401 ? setUser(null) : setError(true)));
   }, [link]);
 
+  useEffect(() => {
+    if (user) applyTheme(user.theme);
+  }, [user?.theme]);
+
   const signedIn = (u: User) => {
     history.replaceState(null, "", "/");
     setUser(u);
@@ -33,44 +39,53 @@ export function App() {
 
   if (error) return <p className="page">Home is not reachable right now. Please reload.</p>;
   if (user === undefined) return null;
-  if (user) return <HomePage user={user} onSignedOut={() => setUser(null)} />;
+  if (user) return <HomePage user={user} onUserChange={setUser} onSignedOut={() => setUser(null)} />;
   if (link) return <SetPasswordPage {...link} onSignedIn={signedIn} />;
   return <AuthPage onSignedIn={signedIn} />;
 }
 
-function HomePage({ user, onSignedOut }: { user: User; onSignedOut: () => void }) {
-  const [view, setView] = useState<"page" | "edit" | "account">("page");
+function HomePage(props: { user: User; onUserChange: (u: User) => void; onSignedOut: () => void }) {
+  const { user } = props;
+  const [view, setView] = useState<"page" | "edit" | "settings">("page");
 
   return (
-    <div className="page">
-      <header className="topbar">
-        <span className="muted">{user.email}</span>
-        {view !== "account" && (
-          <button
-            className={view === "edit" ? "" : "secondary"}
-            onClick={() => setView(view === "edit" ? "page" : "edit")}
-          >
-            {view === "edit" ? "Done" : "Edit"}
-          </button>
-        )}
-        <button className="link" onClick={() => setView(view === "account" ? "page" : "account")}>
-          {view === "account" ? "Back to page" : "Account"}
-        </button>
-        <button
-          className="link"
-          onClick={async () => {
-            await api("/auth/logout", {});
-            onSignedOut();
-          }}
-        >
-          Sign out
-        </button>
-      </header>
-      {view === "account" ? (
-        <AccountSettings onDeleted={onSignedOut} />
-      ) : (
-        <Page editing={view === "edit"} />
+    <>
+      {user.background && (
+        <div className="backdrop" style={{ backgroundImage: `url(${backgroundUrl(user.background)})` }} />
       )}
-    </div>
+      <div className="page">
+        <header className="topbar">
+          <span className="muted">{user.email}</span>
+          {view !== "settings" && (
+            <button
+              className={view === "edit" ? "" : "secondary"}
+              onClick={() => setView(view === "edit" ? "page" : "edit")}
+            >
+              {view === "edit" ? "Done" : "Edit"}
+            </button>
+          )}
+          <button className="link" onClick={() => setView(view === "settings" ? "page" : "settings")}>
+            {view === "settings" ? "Back to page" : "Settings"}
+          </button>
+          <button
+            className="link"
+            onClick={async () => {
+              await api("/auth/logout", {});
+              props.onSignedOut();
+            }}
+          >
+            Sign out
+          </button>
+        </header>
+        {view === "settings" ? (
+          <div className="settings">
+            <Appearance user={user} onChange={props.onUserChange} />
+            <AccountSettings onDeleted={props.onSignedOut} />
+          </div>
+        ) : (
+          <Page editing={view === "edit"} />
+        )}
+      </div>
+    </>
   );
 }

@@ -14,8 +14,6 @@ export const users = sqliteTable("users", {
   passwordHash: text("password_hash"),
   emailVerifiedAt: integer("email_verified_at", { mode: "timestamp" }),
   theme: text("theme", { enum: ["light", "dark", "terminal"] }).notNull().default("dark"),
-  /** Schlüssel des Hintergrundbilds in R2; null = kein eigenes Bild. */
-  backgroundKey: text("background_key"),
   createdAt: createdAt(),
 });
 
@@ -101,4 +99,17 @@ export const rateLimits = sqliteTable("rate_limits", {
   key: text("key").primaryKey(),
   windowStart: integer("window_start", { mode: "timestamp" }).notNull(),
   count: integer("count").notNull(),
+});
+
+/**
+ * Hintergrundbild eines Benutzers (F-UI-02). Wird im Browser auf max. 2560 px / 1 MB verkleinert
+ * und hier als Base64 gespeichert – bei einem Bild pro Benutzer reicht D1, R2 ist nicht nötig.
+ */
+export const backgrounds = sqliteTable("backgrounds", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  contentType: text("content_type").notNull(),
+  data: text("data").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
