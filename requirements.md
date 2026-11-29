@@ -48,7 +48,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | ID | Anforderung | Prio |
 |----|-------------|------|
 | F-NOTE-01 | Plaintext; URLs werden klickbar dargestellt. | M |
-| F-NOTE-02 | Markdown. | Später |
+| F-NOTE-02 | Markdown (GitHub-Variante: Überschriften, Listen, Checklisten, Links, Code, Tabellen). Einzelne Zeilenumbrüche bleiben erhalten, damit reiner Text wie bisher aussieht. | S |
 
 ### 2.5 Wetter
 
@@ -113,7 +113,7 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 |---|-------|--------------|------------|
 | E-01 | Hosting | **Cloudflare Pages (klassisch)**, Projekt `vti-home`: Frontend und API (Pages Functions). Ein separater **Worker** für Cron-Jobs erst, wenn nötig (Watcher); News werden beim Abruf geladen und zwischengespeichert. **D1** als Datenbank, auch für das Hintergrundbild (im Browser auf max. 2560 px / 1 MB verkleinert). R2 erst, wenn grössere Dateien nötig werden (R2 verlangt eine hinterlegte Zahlungsmethode). | Gratis, schnell, kaum Wartung. Verglichen mit Cloudflare Workers, Azure Static Web Apps und Azure Container Apps. |
 | E-02 | Domain & DNS | DNS bleibt bei Hosttech. CNAME `home.vti.earth` → `vti-home.pages.dev` (erst anlegen, nachdem die Domain im Pages-Dashboard eingetragen ist). | Workers-Domains bräuchten Cloudflare-DNS. Pages wird nicht abgeschaltet, bekommt aber keine neuen Funktionen; der Code bleibt auf Workers übertragbar. |
-| E-03 | Tech-Stack | TypeScript, React + Vite (Frontend), [Hono](https://hono.dev) (API), [dnd-kit](https://dndkit.com) (Drag & Drop), [Drizzle](https://orm.drizzle.team) (Datenbankzugriff und Migrationen für D1). | Verbreitet, leichtgewichtig, laufen auf Cloudflare; Hono läuft auf Pages und Workers gleich. |
+| E-03 | Tech-Stack | TypeScript, React + Vite (Frontend), [Hono](https://hono.dev) (API), [dnd-kit](https://dndkit.com) (Drag & Drop), [Drizzle](https://orm.drizzle.team) (Datenbankzugriff und Migrationen für D1), [react-markdown](https://github.com/remarkjs/react-markdown) (Notizen, wird erst bei Bedarf geladen). | Verbreitet, leichtgewichtig, laufen auf Cloudflare; Hono läuft auf Pages und Workers gleich. |
 | E-04 | Wetter | [Open-Meteo](https://open-meteo.com) inkl. Orts-Suche. | Kostenlos, kein API-Key, nutzt u. a. das MeteoSchweiz-Modell. |
 | E-05 | E-Mail-Versand | [Resend](https://resend.com), Absender `noreply@vti.earth`. DNS-Einträge bei Hosttech (Subdomain `send`, `resend._domainkey`) – berühren die Office-365-Einträge nicht. API-Key als Pages-Secret. | Gratis-Bereich reicht, einfache Integration. |
 | E-06 | Icons | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (Logos, Apache-2.0) und [Lucide](https://lucide.dev) (Symbole, ISC). Über die eigene API geladen und im Cloudflare-Cache gehalten. Keine automatischen Vorschläge, kein eigener Upload. | Logos für Geräte/Apps plus allgemeine Symbole für alles ohne Logo; Lucide-Symbole übernehmen die Theme-Farbe. |

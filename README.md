@@ -12,7 +12,7 @@ Adresse: https://home.vti.earth
 
 | Teil | Technik |
 |------|---------|
-| Frontend | React, Vite, TypeScript, dnd-kit |
+| Frontend | React, Vite, TypeScript, dnd-kit, react-markdown |
 | API | Hono auf Cloudflare Pages Functions |
 | Cron-Jobs | Cloudflare Worker (später, für den Website-Watcher) |
 | Datenbank | Cloudflare D1 mit Drizzle |

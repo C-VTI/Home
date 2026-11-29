@@ -459,9 +459,107 @@ input[type="range"] {
 
 /* Notizen */
 .notes {
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.5;
+}
+
+/* Markdown in Notizen: kompakt, damit Widgets nicht unnötig hoch werden */
+.notes > :first-child {
+  margin-top: 0;
+}
+
+.notes > :last-child {
+  margin-bottom: 0;
+}
+
+.notes p,
+.notes ul,
+.notes ol,
+.notes blockquote,
+.notes pre,
+.notes table {
+  margin: 0 0 0.6em;
+}
+
+.notes h1,
+.notes h2,
+.notes h3,
+.notes h4 {
+  margin: 0.8em 0 0.3em;
+  line-height: 1.25;
+}
+
+.notes h1 {
+  font-size: 1.3em;
+}
+
+.notes h2 {
+  font-size: 1.15em;
+}
+
+.notes h3,
+.notes h4 {
+  font-size: 1em;
+}
+
+.notes ul,
+.notes ol {
+  padding-left: 1.3em;
+}
+
+/* Checklisten ohne Aufzählungspunkt */
+.notes li.task-list-item {
+  list-style: none;
+  margin-left: -1.3em;
+}
+
+.notes li.task-list-item input {
+  margin: 0 0.4em 0 0;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+
+.notes code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+.notes pre {
+  padding: 8px 10px;
+  border-radius: 8px;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.notes pre code {
+  padding: 0;
+  background: none;
+}
+
+.notes blockquote {
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+
+.notes table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.notes th,
+.notes td {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.notes hr {
+  border: 0;
+  border-top: 1px solid var(--border);
 }
 
 .notes a {
