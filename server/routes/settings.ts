@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
+import { themes } from "../../shared/widgets";
 import { backgrounds, users } from "../db/schema";
 import type { AppEnv } from "../env";
 import { requireUser } from "../lib/session";
@@ -15,7 +16,7 @@ export const settingsRoutes = new Hono<AppEnv>()
   .use(requireUser)
 
   /** Theme wählen (F-UI-01). */
-  .patch("/", json(z.object({ theme: z.enum(["light", "dark", "terminal"]) })), async (c) => {
+  .patch("/", json(z.object({ theme: z.enum(themes) })), async (c) => {
     const [user] = await c.var.db
       .update(users)
       .set({ theme: c.req.valid("json").theme })

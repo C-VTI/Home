@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { widgetTypes } from "../../shared/widgets";
+import { themes, widgetTypes } from "../../shared/widgets";
 
 const id = () => text("id").primaryKey();
 const createdAt = () =>
@@ -13,7 +13,7 @@ export const users = sqliteTable("users", {
   /** Format: pbkdf2$<iterationen>$<salt-base64>$<hash-base64>. null, bis das Passwort über den Bestätigungslink gesetzt ist. */
   passwordHash: text("password_hash"),
   emailVerifiedAt: integer("email_verified_at", { mode: "timestamp" }),
-  theme: text("theme", { enum: ["light", "dark", "terminal"] }).notNull().default("dark"),
+  theme: text("theme", { enum: themes }).notNull().default("dark"),
   createdAt: createdAt(),
 });
 

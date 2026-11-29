@@ -1,3 +1,4 @@
+import { themes } from "../shared/widgets";
 import type { Theme } from "./api";
 
 const KEY = "home.theme";
@@ -19,8 +20,9 @@ export function applyStoredTheme() {
   } catch {
     theme = null;
   }
-  document.documentElement.dataset.theme =
-    theme === "light" || theme === "terminal" ? theme : "dark";
+  document.documentElement.dataset.theme = (themes as readonly string[]).includes(theme ?? "")
+    ? theme!
+    : "dark";
 }
 
 export const backgroundUrl = (version: number) => `/api/settings/background?v=${version}`;

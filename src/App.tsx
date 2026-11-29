@@ -5,6 +5,7 @@ import { Appearance } from "./Appearance";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
 import { Icon } from "./icons";
 import { Page } from "./page/Page";
+import { Snowfall } from "./Snowfall";
 import { applyTheme, backgroundUrl } from "./theme";
 
 /** Links aus E-Mails: /verify?token=… und /reset?token=… */
@@ -54,6 +55,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
       {user.background && (
         <div className="backdrop" style={{ backgroundImage: `url(${backgroundUrl(user.background)})` }} />
       )}
+      {user.theme === "winter" && <Snowfall />}
       <div className="page">
         <header className="topbar">
           <span className="muted">{user.email}</span>

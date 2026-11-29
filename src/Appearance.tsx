@@ -6,6 +6,7 @@ const themes: { id: Theme; name: string; description: string }[] = [
   { id: "light", name: "Light", description: "Bright and clean" },
   { id: "dark", name: "Dark", description: "Black and white" },
   { id: "terminal", name: "Terminal", description: "> green on black_" },
+  { id: "winter", name: "Winter", description: "Snow and icicles" },
 ];
 
 /** Theme und Hintergrundbild (F-UI-01, F-UI-02). */

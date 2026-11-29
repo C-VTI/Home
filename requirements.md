@@ -76,7 +76,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 
 | ID | Anforderung | Prio |
 |----|-------------|------|
-| F-UI-01 | Drei Themes zur Auswahl: **Light**, **Dark** und **Terminal** (grün auf schwarz, Monospace, darf nerdy sein – z. B. Prompt-Titel, blinkender Cursor). Das Theme wird manuell gewählt, nicht automatisch aus der System-Einstellung. | S |
+| F-UI-01 | Drei Themes zur Auswahl: **Light**, **Dark** und **Terminal** (grün auf schwarz, Monospace, darf nerdy sein – z. B. Prompt-Titel, blinkender Cursor). Das Theme wird manuell gewählt, nicht automatisch aus der System-Einstellung. Dark und Terminal ignorieren Widget-Farben. Zusätzlich (Test): **Winter** mit fallenden Schneeflocken und Eiszapfen. | S |
 | F-UI-02 | Ein eigenes Hintergrundbild hochladen. | S |
 | F-UI-03 | Die Oberfläche ist auf Englisch. | M |
 

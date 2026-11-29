@@ -1,4 +1,6 @@
-export type Theme = "light" | "dark" | "terminal";
+import type { Theme } from "../shared/widgets";
+
+export type { Theme };
 
 export type User = {
   id: string;

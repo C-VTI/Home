@@ -33,6 +33,10 @@ export const searchEngines: Record<SearchEngine, { name: string; url: string }> 
 
 export type Size = "S" | "M" | "L";
 
+/** Themes (F-UI-01). */
+export const themes = ["light", "dark", "terminal", "winter"] as const;
+export type Theme = (typeof themes)[number];
+
 /** Icon-Bibliotheken für Bookmarks (F-BM-05). */
 export const iconSets = ["dashboard", "lucide"] as const;
 export type IconSet = (typeof iconSets)[number];

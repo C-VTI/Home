@@ -28,6 +28,19 @@
   --field-bg: #ffffff;
 }
 
+:root[data-theme="winter"] {
+  color-scheme: light;
+  --bg: #c9d8e8;
+  --surface: #f4f8fc;
+  --fg: #1f2d3d;
+  --muted: #5b6b7d;
+  --accent: #2f6fb5;
+  --on-accent: #ffffff;
+  --danger: #b91c1c;
+  --border: #c3d3e4;
+  --field-bg: #ffffff;
+}
+
 :root[data-theme="terminal"] {
   color-scheme: dark;
   font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -749,6 +762,7 @@ input[type="range"] {
 
 /* Drag & Drop */
 .drag-slot {
+  position: relative; /* für Deko wie Eiszapfen im Winter-Theme */
   min-width: 0; /* sonst wird der Container so breit wie sein Inhalt und ragt über die Spalte */
 }
 
@@ -813,7 +827,7 @@ input[type="range"] {
 /* ── Theme-Auswahl ───────────────────────────────────────── */
 .theme-picker {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 10px;
 }
 
@@ -1139,4 +1153,105 @@ input[type="range"] {
 .md-tips code {
   white-space: pre;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ── Winter-Theme: weiss / grau / blau ───────────────────── */
+[data-theme="winter"] body {
+  background: linear-gradient(180deg, #6f8fb3 0%, #a9c1da 45%, #e3ecf5 100%) fixed;
+  min-height: 100vh;
+}
+
+/* Widgets wie mattiertes Glas; eigene Farben werden ignoriert */
+[data-theme="winter"] .widget {
+  --widget-color: var(--surface) !important;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 6px 20px rgb(40 70 110 / 0.18);
+}
+
+[data-theme="winter"] .widget[data-tone] {
+  --fg: inherit;
+  --muted: inherit;
+  --accent: inherit;
+  --on-accent: inherit;
+  --field-bg: inherit;
+  --border: inherit;
+}
+
+/* Icons etwas entsättigt, passend zur kühlen Stimmung */
+[data-theme="winter"] .favicon:not(.letter, .symbol),
+[data-theme="winter"] .weather-icon,
+[data-theme="winter"] .news-featured img {
+  filter: saturate(0.55);
+}
+
+/* Schneekappe oben auf jedem Widget */
+[data-theme="winter"] .drag-slot::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  left: 10px;
+  right: 10px;
+  height: 9px;
+  border-radius: 10px 10px 6px 6px;
+  background: #fff;
+  box-shadow: 0 2px 3px rgb(60 90 130 / 0.25);
+  pointer-events: none;
+}
+
+/* Eiszapfen unten an jedem Widget */
+[data-theme="winter"] .drag-slot::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -14px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%23bcd6f2' stop-opacity='.55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 0h64v2H0z M3 2l3 9 3-9z M11 2l2 5 2-5z M18 2l3.5 15 3.5-15z M28 2l2 6 2-6z M35 2l3 11 3-11z M44 2l2 5 2-5z M50 2l3.5 13 3.5-13z M59 2l2 6 2-6z'/%3E%3C/svg%3E") repeat-x;
+  pointer-events: none;
+}
+
+[data-theme="winter"] .column {
+  gap: 22px; /* Platz für die Eiszapfen */
+}
+
+.theme-option[data-preview="winter"] {
+  background: linear-gradient(180deg, #8fa9c7, #e3ecf5);
+  color: #1f2d3d;
+  font-family: system-ui, sans-serif;
+}
+
+/* Schneeflocken: hinter den Widgets, fangen keine Klicks ab */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow span {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 4px rgb(255 255 255 / 0.9),
+    0 0 1px rgb(60 100 150 / 0.6);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes snowfall {
+  to {
+    transform: translate(var(--drift), 105vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
 }
