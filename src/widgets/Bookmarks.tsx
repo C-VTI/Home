@@ -1,3 +1,6 @@
+import { closestCenter, DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
+import { arrayMove, rectSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { type FormEvent, useState } from "react";
 import type { Bookmark, WidgetOf } from "../../shared/widgets";
 import { api, errorMessage } from "../api";
@@ -6,10 +9,27 @@ import { api, errorMessage } from "../api";
 export function BookmarksWidget(props: {
   widget: WidgetOf<"bookmarks">;
   editing: boolean;
+  /** Reihenfolge per Drag & Drop ändern (nur Bearbeiten-Modus auf grossen Bildschirmen). */
+  canDrag: boolean;
   onChange: (bookmarks: Bookmark[]) => void;
 }) {
   const { widget, editing } = props;
   const [form, setForm] = useState<Bookmark | "new" | null>(null);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+
+  async function onDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    const list = widget.bookmarks;
+    const from = list.findIndex((b) => b.id === active.id);
+    const to = list.findIndex((b) => b.id === over.id);
+    const reordered = arrayMove(list, from, to);
+    props.onChange(reordered);
+    try {
+      await api(`/widgets/${widget.id}/bookmarks/order`, { ids: reordered.map((b) => b.id) }, "PUT");
+    } catch {
+      props.onChange(list);
+    }
+  }
 
   if (form) {
     return (
@@ -33,6 +53,21 @@ export function BookmarksWidget(props: {
     );
   }
 
+  if (editing && props.canDrag) {
+    return (
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <SortableContext items={widget.bookmarks.map((b) => b.id)} strategy={rectSortingStrategy}>
+          <div className="bookmarks">
+            {widget.bookmarks.map((b) => (
+              <SortableBookmark key={b.id} bookmark={b} onEdit={() => setForm(b)} />
+            ))}
+            <AddTile onClick={() => setForm("new")} />
+          </div>
+        </SortableContext>
+      </DndContext>
+    );
+  }
+
   return (
     <div className="bookmarks">
       {widget.bookmarks.map((b) =>
@@ -48,16 +83,40 @@ export function BookmarksWidget(props: {
           </a>
         ),
       )}
-      {editing && (
-        <button className="bookmark add" onClick={() => setForm("new")}>
-          <span className="favicon letter">+</span>
-          <span>Add</span>
-        </button>
-      )}
+      {editing && <AddTile onClick={() => setForm("new")} />}
       {!editing && widget.bookmarks.length === 0 && (
         <p className="hint">No bookmarks yet. Click “Edit” to add some.</p>
       )}
     </div>
+  );
+}
+
+function SortableBookmark({ bookmark, onEdit }: { bookmark: Bookmark; onEdit: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: bookmark.id,
+  });
+  return (
+    <button
+      ref={setNodeRef}
+      className={`bookmark sortable${isDragging ? " dragging" : ""}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      title="Click to edit, drag to reorder"
+      onClick={onEdit}
+      {...attributes}
+      {...listeners}
+    >
+      <Favicon url={bookmark.url} title={bookmark.title} />
+      <span>{bookmark.title}</span>
+    </button>
+  );
+}
+
+function AddTile({ onClick }: { onClick: () => void }) {
+  return (
+    <button className="bookmark add" onClick={onClick}>
+      <span className="favicon letter">+</span>
+      <span>Add</span>
+    </button>
   );
 }
 

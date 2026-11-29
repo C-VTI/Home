@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import type { Widget } from "../../shared/widgets";
 import type { WidgetActions } from "./Page";
 import { WidgetSettings } from "./WidgetSettings";
@@ -7,6 +7,8 @@ import { WidgetSettings } from "./WidgetSettings";
 export function WidgetFrame(props: {
   widget: Widget;
   editing: boolean;
+  /** Im Bearbeiten-Modus auf grossen Bildschirmen: Kopfzeile dient als Griff zum Verschieben. */
+  dragHandle?: HTMLAttributes<HTMLElement>;
   settingsOpen: boolean;
   onToggleSettings: () => void;
   actions: WidgetActions;
@@ -23,7 +25,11 @@ export function WidgetFrame(props: {
       data-light={widget.color && isLight(widget.color) ? "" : undefined}
       style={style}
     >
-      <header className="widget-header">
+      <header
+        className={`widget-header${props.dragHandle ? " drag-handle" : ""}`}
+        title={props.dragHandle ? "Drag to move" : undefined}
+        {...props.dragHandle}
+      >
         <h2>{widget.title}</h2>
         {editing && (
           <button

@@ -1,4 +1,15 @@
-import { useEffect, useState } from "react";
+import {
+  DndContext,
+  type DragEndEvent,
+  DragOverlay,
+  PointerSensor,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
+import { type HTMLAttributes, type ReactNode, useEffect, useState } from "react";
 import type { Bookmark, Widget, WidgetPatch, WidgetType } from "../../shared/widgets";
 import { api } from "../api";
 import { BookmarksWidget } from "../widgets/Bookmarks";
@@ -26,7 +37,12 @@ export function Page({ editing }: { editing: boolean }) {
   const [widgets, setWidgets] = useState<Widget[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [settingsFor, setSettingsFor] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
   const columns = useColumns();
+  // Layout nur auf grösseren Bildschirmen verschiebbar, nicht auf dem iPhone (F-WID-03).
+  const canDrag = editing && columns > 1;
+  // Kleine Mindestbewegung, damit Klicks (z. B. auf ⚙) kein Ziehen auslösen.
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   useSearchShortcut();
 
   useEffect(() => {
@@ -54,6 +70,20 @@ export function Page({ editing }: { editing: boolean }) {
       setWidgets((ws) => ws!.map((w) => (w.id === id ? ({ ...w, bookmarks } as Widget) : w)));
     },
   };
+
+  async function onDragEnd({ active, over }: DragEndEvent) {
+    setDragging(null);
+    if (!widgets || !over || active.id === over.id) return;
+    const from = widgets.findIndex((w) => w.id === active.id);
+    const to = widgets.findIndex((w) => w.id === over.id);
+    const reordered = arrayMove(widgets, from, to);
+    setWidgets(reordered);
+    try {
+      await api("/widgets/order", { ids: reordered.map((w) => w.id) }, "PUT");
+    } catch {
+      setWidgets(widgets); // Reihenfolge zurücksetzen, wenn das Speichern fehlschlägt
+    }
+  }
 
   async function add(type: WidgetType) {
     const { widget } = await api<{ widget: Widget }>("/widgets", { type });
@@ -83,35 +113,85 @@ export function Page({ editing }: { editing: boolean }) {
       {widgets.length === 0 && !editing && (
         <p className="empty">Your page is empty. Click “Edit” to add widgets.</p>
       )}
-      <div className="columns" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
-        {cols.map((col, i) => (
-          <div className="column" key={i}>
-            {col.map((w) => (
-              <WidgetFrame
-                key={w.id}
-                widget={w}
-                editing={editing}
-                settingsOpen={settingsFor === w.id}
-                onToggleSettings={() => setSettingsFor((s) => (s === w.id ? null : w.id))}
-                actions={actions}
-              >
-                {renderWidget(w, editing, actions)}
-              </WidgetFrame>
-            ))}
-          </div>
-        ))}
-      </div>
+      <DndContext
+        sensors={sensors}
+        onDragStart={(e) => setDragging(String(e.active.id))}
+        onDragCancel={() => setDragging(null)}
+        onDragEnd={onDragEnd}
+      >
+        <div className="columns" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+          {cols.map((col, i) => (
+            <div className="column" key={i}>
+              {col.map((w) => (
+                <DragSlot key={w.id} id={w.id} enabled={canDrag}>
+                  {(handle) => (
+                    <WidgetFrame
+                      widget={w}
+                      editing={editing}
+                      dragHandle={handle}
+                      settingsOpen={settingsFor === w.id}
+                      onToggleSettings={() => setSettingsFor((s) => (s === w.id ? null : w.id))}
+                      actions={actions}
+                    >
+                      {renderWidget(w, editing, canDrag, actions)}
+                    </WidgetFrame>
+                  )}
+                </DragSlot>
+              ))}
+            </div>
+          ))}
+        </div>
+        <DragOverlay>
+          {dragging && (
+            <div className="drag-preview">{widgets.find((w) => w.id === dragging)?.title}</div>
+          )}
+        </DragOverlay>
+      </DndContext>
     </>
   );
 }
 
-function renderWidget(w: Widget, editing: boolean, actions: WidgetActions) {
+/** Ein Widget ist zugleich ziehbar und Ablageziel: Ablegen auf ein Widget setzt es an dessen Stelle. */
+function DragSlot(props: {
+  id: string;
+  enabled: boolean;
+  children: (handle: HTMLAttributes<HTMLElement> | undefined) => ReactNode;
+}) {
+  const drag = useDraggable({ id: props.id, disabled: !props.enabled });
+  const drop = useDroppable({ id: props.id, disabled: !props.enabled });
+  const className = [
+    "drag-slot",
+    drag.isDragging && "dragging",
+    drop.isOver && !drag.isDragging && "drop-target",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div
+      className={className}
+      ref={(node) => {
+        drag.setNodeRef(node);
+        drop.setNodeRef(node);
+      }}
+    >
+      {props.children(
+        props.enabled
+          ? ({ ...drag.attributes, ...drag.listeners } as HTMLAttributes<HTMLElement>)
+          : undefined,
+      )}
+    </div>
+  );
+}
+
+function renderWidget(w: Widget, editing: boolean, canDrag: boolean, actions: WidgetActions) {
   switch (w.type) {
     case "bookmarks":
       return (
         <BookmarksWidget
           widget={w}
           editing={editing}
+          canDrag={canDrag}
           onChange={(b) => actions.setBookmarks(w.id, b)}
         />
       );

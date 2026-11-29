@@ -543,3 +543,44 @@ input[type="range"] {
 .pager button {
   font-size: 18px;
 }
+
+/* Drag & Drop */
+.drag-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-slot.dragging {
+  opacity: 0.35;
+}
+
+.drag-slot.drop-target > .widget {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
+
+.drag-preview {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+  cursor: grabbing;
+  max-width: 280px;
+}
+
+.bookmark.sortable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.bookmark.dragging {
+  position: relative;
+  z-index: 1;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.editing.widget {
+  outline: 1px dashed color-mix(in srgb, var(--fg) 25%, transparent);
+}

@@ -6,7 +6,7 @@ Ziel-Adresse: `home.vti.earth` · Aktuell erreichbar unter https://vti-home.page
 
 ## Status
 
-🟡 **In Arbeit** – Anmeldung und alle Widgets (Bookmarks, Notizen, Suche, Wetter, News) funktionieren lokal. Es fehlen Drag & Drop, Themes und Hintergrundbild. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
+🟡 **In Arbeit** – Anmeldung, alle Widgets (Bookmarks, Notizen, Suche, Wetter, News) und Drag & Drop funktionieren. Es fehlen Themes und Hintergrundbild. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
 
 ## Architektur
 
@@ -65,6 +65,5 @@ APP_URL=http://localhost:5173
 
 ## Nächste Schritte
 
-1. Drag & Drop für Widgets und Bookmarks
-2. Themes (Light, Dark, Terminal) und Hintergrundbild
-3. Domain `home.vti.earth` verbinden
+1. Themes (Light, Dark, Terminal) und Hintergrundbild
+2. Domain `home.vti.earth` verbinden
