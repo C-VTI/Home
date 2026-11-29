@@ -1,16 +1,70 @@
-/** Einstellungen pro Widget-Typ (Spalte widgets.config). Wird von Frontend und API verwendet. */
+/** Typen für Widgets, gemeinsam für Frontend und API. */
+
+export const widgetTypes = ["bookmarks", "notes", "search", "weather", "news"] as const;
+export type WidgetType = (typeof widgetTypes)[number];
+
+export type SearchEngine = "google" | "duckduckgo" | "startpage";
+
+/** Einstellungen pro Widget-Typ (Spalte widgets.config). */
 export type WidgetConfig = {
   bookmarks: Record<string, never>;
   notes: { text: string };
-  weather: { place: string; latitude: number; longitude: number };
-  news: { feedUrl: string };
   search: { engine: SearchEngine };
+  weather: { place: string | null; latitude: number | null; longitude: number | null };
+  news: { feedUrl: string };
 };
 
-export type SearchEngine = "google" | "duckduckgo" | "startpage";
+export const widgetDefaults: { [K in WidgetType]: { title: string; config: WidgetConfig[K] } } = {
+  bookmarks: { title: "Bookmarks", config: {} },
+  notes: { title: "Notes", config: { text: "" } },
+  search: { title: "Search", config: { engine: "google" } },
+  weather: { title: "Weather", config: { place: null, latitude: null, longitude: null } },
+  news: { title: "News", config: { feedUrl: "https://www.srf.ch/news/bnf/rss/1646" } },
+};
+
+/** Nur diese Typen haben eine wählbare Grösse; die anderen passen sich dem Inhalt an. */
+export const sizedTypes: readonly WidgetType[] = ["weather", "news"];
 
 export const searchEngines: Record<SearchEngine, { name: string; url: string }> = {
   google: { name: "Google", url: "https://www.google.com/search?q=" },
   duckduckgo: { name: "DuckDuckGo", url: "https://duckduckgo.com/?q=" },
   startpage: { name: "Startpage", url: "https://www.startpage.com/do/search?q=" },
+};
+
+export type Size = "S" | "M" | "L";
+
+export type Bookmark = { id: string; title: string; url: string; icon: string | null };
+
+type WidgetBase = {
+  id: string;
+  title: string;
+  position: number;
+  size: Size | null;
+  /** Hex-Farbe oder null = Farbe des Themes */
+  color: string | null;
+  /** Deckkraft des Hintergrunds in Prozent */
+  opacity: number;
+};
+
+export type Widget = {
+  [K in WidgetType]: WidgetBase & {
+    type: K;
+    config: WidgetConfig[K];
+    bookmarks: K extends "bookmarks" ? Bookmark[] : undefined;
+  };
+}[WidgetType];
+
+export type WidgetOf<K extends WidgetType> = Extract<Widget, { type: K }>;
+
+export type WidgetPatch = Partial<Pick<WidgetBase, "title" | "size" | "color" | "opacity">> & {
+  config?: unknown;
+};
+
+export type FeedItem = {
+  title: string;
+  link: string;
+  /** ISO-Datum oder null */
+  date: string | null;
+  summary: string;
+  image: string | null;
 };

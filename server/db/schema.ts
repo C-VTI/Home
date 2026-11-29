@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { widgetTypes } from "../../shared/widgets";
 
 const id = () => text("id").primaryKey();
 const createdAt = () =>
@@ -42,8 +43,6 @@ export const emailTokens = sqliteTable("email_tokens", {
   expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
 });
 
-export const widgetTypes = ["bookmarks", "notes", "weather", "news", "search"] as const;
-export type WidgetType = (typeof widgetTypes)[number];
 
 /**
  * Ein Widget auf der Seite eines Benutzers. Die Reihenfolge (position) ist für alle

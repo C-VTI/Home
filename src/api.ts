@@ -10,9 +10,13 @@ export class ApiError extends Error {
 }
 
 /** Ruft die eigene API auf (/api/...). Wirft ApiError mit dem Fehlercode des Servers. */
-export async function api<T = void>(path: string, body?: unknown): Promise<T> {
+export async function api<T = void>(
+  path: string,
+  body?: unknown,
+  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE" = body === undefined ? "GET" : "POST",
+): Promise<T> {
   const res = await fetch(`/api${path}`, {
-    method: body === undefined ? "GET" : "POST",
+    method,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });

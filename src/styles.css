@@ -121,3 +121,425 @@ form {
 .settings h3 {
   margin: 0;
 }
+
+/* ── Seite & Widgets ─────────────────────────────────────── */
+
+.page {
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  margin: 0;
+  font-size: 14px;
+}
+
+button.secondary {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+}
+
+.topbar {
+  margin-bottom: 16px;
+}
+
+.add-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px dashed var(--border);
+  font-weight: normal;
+}
+
+.columns {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.widget {
+  background: var(--widget-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 14px;
+  padding: 14px 16px 16px;
+  min-width: 0;
+}
+
+.widget[data-light] {
+  --fg: #18181b;
+  --muted: #52525b;
+  --accent: #1d4ed8;
+  color: var(--fg);
+}
+
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.widget-header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.icon-button {
+  background: none;
+  color: var(--muted);
+  padding: 2px 6px;
+  font-size: 16px;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+legend {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+select {
+  font: inherit;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.widget-settings,
+.bookmark-form {
+  gap: 12px;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.danger-link {
+  color: var(--danger) !important;
+  margin-left: auto;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.swatch.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+input[type="color"] {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+input[type="range"] {
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+}
+
+.segmented button {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+}
+
+.segmented button.selected {
+  background: var(--accent);
+  color: #0b1220;
+}
+
+/* Bookmarks */
+.bookmarks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.bookmark {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  color: var(--fg);
+  text-decoration: none;
+  background: none;
+  font-weight: normal;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.bookmark:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.bookmark span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favicon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.favicon.letter {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.bookmark.add .favicon {
+  background: none;
+  border: 1px dashed var(--border);
+}
+
+/* Notizen */
+.notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.notes a {
+  color: var(--accent);
+}
+
+.notes-editor {
+  width: 100%;
+  font: inherit;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  color: var(--fg);
+  resize: vertical;
+}
+
+/* Suche */
+.widget-search:not(.editing) .widget-header {
+  display: none;
+}
+
+.widget-search:not(.editing) {
+  padding: 8px;
+}
+
+.search input {
+  width: 100%;
+  font-size: 17px;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+/* Wetter */
+.weather .place {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.weather .now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 4px;
+}
+
+.weather-icon.big {
+  font-size: 40px;
+}
+
+.weather .temp {
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.now-details {
+  font-size: 14px;
+}
+
+.forecast {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.forecast td {
+  padding: 5px 0;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+.forecast td:not(:first-child) {
+  text-align: right;
+}
+
+.forecast .rain {
+  color: var(--accent);
+}
+
+.place-search {
+  display: flex;
+  gap: 6px;
+}
+
+.place-search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.place-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+/* News */
+.news-featured {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 12px;
+  color: var(--fg);
+  text-decoration: none;
+  margin-bottom: 10px;
+}
+
+.news-featured img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.news-featured strong {
+  display: block;
+  line-height: 1.3;
+}
+
+.news-featured .muted {
+  font-size: 12px;
+}
+
+.news-featured p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.news-list li {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.news-list a {
+  color: var(--fg);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.news-list a:hover {
+  text-decoration: underline;
+}
+
+.news-list .muted {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.pager button {
+  font-size: 18px;
+}

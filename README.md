@@ -6,7 +6,7 @@ Ziel-Adresse: `home.vti.earth`
 
 ## Status
 
-🟡 **In Arbeit** – Anmeldung fertig, Widgets folgen. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
+🟡 **In Arbeit** – Anmeldung und alle Widgets (Bookmarks, Notizen, Suche, Wetter, News) funktionieren lokal. Es fehlen Drag & Drop, Themes und Hintergrundbild. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
 
 ## Architektur
 
@@ -18,7 +18,8 @@ Ziel-Adresse: `home.vti.earth`
 | Datenbank | Cloudflare D1 mit Drizzle |
 | Dateien | Cloudflare R2 |
 | E-Mail | Resend |
-| Wetter | Open-Meteo |
+| Wetter | Open-Meteo, direkt aus dem Browser abgefragt |
+| Favicons | Von der API ermittelt, im Cloudflare-Cache gespeichert |
 | DNS | Hosttech, CNAME `home` → `vti-home.pages.dev` |
 
 ## Projektstruktur
@@ -27,6 +28,9 @@ Ziel-Adresse: `home.vti.earth`
 src/                 Frontend (React)
 functions/api/       Einstieg für Cloudflare Pages Functions → server/app.ts
 server/app.ts        API (Hono), alle Routen unter /api
+server/routes/       auth, widgets, feed (RSS/Atom), favicon
+src/page/            Seite, Spalten-Layout, Widget-Rahmen und -Einstellungen
+src/widgets/         Die einzelnen Widget-Typen
 server/db/schema.ts  Datenmodell (Drizzle) – Tabellen sind dort kommentiert
 shared/              Typen für Frontend und API (z. B. Widget-Einstellungen)
 migrations/          SQL-Migrationen, erzeugt aus dem Schema
@@ -60,6 +64,6 @@ APP_URL=http://localhost:5173
 
 ## Nächste Schritte
 
-1. Widgets: Bookmarks, Notizen, Suche, Wetter, News
-2. Bearbeiten-Modus mit Drag & Drop
+1. Drag & Drop für Widgets und Bookmarks
+2. Themes (Light, Dark, Terminal) und Hintergrundbild
 3. D1-Datenbank in Cloudflare anlegen, deployen, Domain verbinden

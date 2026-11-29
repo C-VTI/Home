@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AccountSettings } from "./AccountSettings";
 import { api, ApiError, type User } from "./api";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
+import { Page } from "./page/Page";
 
 /** Links aus E-Mails: /verify?token=… und /reset?token=… */
 function emailLink() {
@@ -38,14 +39,22 @@ export function App() {
 }
 
 function HomePage({ user, onSignedOut }: { user: User; onSignedOut: () => void }) {
-  const [showSettings, setShowSettings] = useState(false);
+  const [view, setView] = useState<"page" | "edit" | "account">("page");
 
   return (
     <div className="page">
       <header className="topbar">
-        <span>{user.email}</span>
-        <button className="link" onClick={() => setShowSettings((s) => !s)}>
-          {showSettings ? "Close settings" : "Settings"}
+        <span className="muted">{user.email}</span>
+        {view !== "account" && (
+          <button
+            className={view === "edit" ? "" : "secondary"}
+            onClick={() => setView(view === "edit" ? "page" : "edit")}
+          >
+            {view === "edit" ? "Done" : "Edit"}
+          </button>
+        )}
+        <button className="link" onClick={() => setView(view === "account" ? "page" : "account")}>
+          {view === "account" ? "Back to page" : "Account"}
         </button>
         <button
           className="link"
@@ -57,10 +66,10 @@ function HomePage({ user, onSignedOut }: { user: User; onSignedOut: () => void }
           Sign out
         </button>
       </header>
-      {showSettings ? (
+      {view === "account" ? (
         <AccountSettings onDeleted={onSignedOut} />
       ) : (
-        <p className="empty">Your page is empty. Widgets are coming soon.</p>
+        <Page editing={view === "edit"} />
       )}
     </div>
   );

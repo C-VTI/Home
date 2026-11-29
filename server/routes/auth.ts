@@ -1,4 +1,3 @@
-import { zValidator } from "@hono/zod-validator";
 import { and, eq, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -14,6 +13,7 @@ import {
 } from "../lib/email";
 import { allow } from "../lib/rateLimit";
 import { createSession, destroySession, requireUser } from "../lib/session";
+import { json } from "../lib/validate";
 
 /*
  * Ablauf:
@@ -32,11 +32,6 @@ const email = z
 const password = z.string().min(8).max(128);
 const token = z.string().min(20).max(100);
 
-/** Ungültige Eingaben einheitlich als { error: "invalid_input" } beantworten. */
-const json = <T extends z.ZodType>(schema: T) =>
-  zValidator("json", schema, (result, c) => {
-    if (!result.success) return c.json({ error: "invalid_input" }, 400);
-  });
 
 const publicUser = (u: User) => ({ id: u.id, email: u.email, theme: u.theme });
 const clientIp = (c: { req: { header: (name: string) => string | undefined } }) =>
