@@ -10,5 +10,5 @@ migrations_dir = "migrations"
 
 [vars]
 # Basis-URL für Links in E-Mails. Lokal überschrieben in .dev.vars.
-APP_URL = "https://vti-home.pages.dev"
+APP_URL = "https://home.vti.earth"
 MAIL_FROM = "Home <noreply@vti.earth>"

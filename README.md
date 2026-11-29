@@ -2,7 +2,7 @@
 
 Eine selbst gebaute Startseite für den Browser, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben Inhalte zeigt: Bookmarks, Notizen, Wetter, News und eine Suche – frei angeordnet als Widgets, mit Login, drei Themes (Light, Dark, Terminal) und eigenem Hintergrundbild.
 
-Ziel-Adresse: `home.vti.earth` · Aktuell erreichbar unter https://vti-home.pages.dev
+Adresse: https://home.vti.earth
 
 ## Status
 
@@ -66,4 +66,3 @@ APP_URL=http://localhost:5173
 ## Nächste Schritte
 
 1. Themes (Light, Dark, Terminal) und Hintergrundbild
-2. Domain `home.vti.earth` verbinden
