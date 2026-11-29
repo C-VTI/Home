@@ -3,6 +3,7 @@ import { AccountSettings } from "./AccountSettings";
 import { api, ApiError, type User } from "./api";
 import { Appearance } from "./Appearance";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
+import { Icon } from "./icons";
 import { Page } from "./page/Page";
 import { applyTheme, backgroundUrl } from "./theme";
 
@@ -64,17 +65,24 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
               {view === "edit" ? "Done" : "Edit"}
             </button>
           )}
-          <button className="link" onClick={() => setView(view === "settings" ? "page" : "settings")}>
-            {view === "settings" ? "Back to page" : "Settings"}
+          <button
+            className="icon-button"
+            title={view === "settings" ? "Back to page" : "Settings"}
+            aria-label={view === "settings" ? "Back to page" : "Settings"}
+            onClick={() => setView(view === "settings" ? "page" : "settings")}
+          >
+            <Icon name={view === "settings" ? "close" : "settings"} />
           </button>
           <button
-            className="link"
+            className="icon-button"
+            title="Sign out"
+            aria-label="Sign out"
             onClick={async () => {
               await api("/auth/logout", {});
               props.onSignedOut();
             }}
           >
-            Sign out
+            <Icon name="signOut" />
           </button>
         </header>
         {view === "settings" ? (
