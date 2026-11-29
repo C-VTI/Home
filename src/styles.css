@@ -238,7 +238,12 @@ button.secondary {
 }
 
 .widget {
-  background: var(--widget-bg);
+  /* eigene Farbe (falls gesetzt) mit gewählter Deckkraft */
+  background: color-mix(
+    in srgb,
+    var(--widget-color, var(--surface)) var(--widget-opacity, 85%),
+    transparent
+  );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-radius: 14px;
@@ -351,13 +356,17 @@ select {
 }
 
 .swatch {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border-radius: 50%;
   border: 2px solid var(--border);
   color: var(--muted);
   font-size: 12px;
+}
+
+.swatch.default {
+  background: var(--surface);
 }
 
 .swatch.selected {
@@ -766,6 +775,21 @@ input[type="range"] {
   pointer-events: none;
   background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 3px);
   z-index: 1000;
+}
+
+/* Terminal ignoriert eigene Widget-Farben: alle Widgets im Theme-Look (Deckkraft bleibt) */
+[data-theme="terminal"] .widget {
+  --widget-color: var(--surface) !important;
+}
+
+[data-theme="terminal"] .widget[data-tone] {
+  --fg: inherit;
+  --muted: inherit;
+  --accent: inherit;
+  --on-accent: inherit;
+  --field-bg: inherit;
+  --border: inherit;
+  text-shadow: inherit;
 }
 
 [data-theme="terminal"] .widget,

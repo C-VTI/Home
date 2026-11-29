@@ -16,7 +16,8 @@ export function WidgetFrame(props: {
 }) {
   const { widget, editing } = props;
   const style = {
-    "--widget-bg": `color-mix(in srgb, ${widget.color ?? "var(--surface)"} ${widget.opacity}%, transparent)`,
+    ...(widget.color ? { "--widget-color": widget.color } : {}),
+    "--widget-opacity": `${widget.opacity}%`,
   } as CSSProperties;
 
   return (

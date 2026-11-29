@@ -11,16 +11,22 @@ import { errorMessage } from "../api";
 import { PlaceSearch } from "../widgets/Weather";
 import type { WidgetActions } from "./Page";
 
-const palette: (string | null)[] = [
-  null,
-  "#52525b",
-  "#1e3a8a",
-  "#166534",
-  "#7c2d12",
-  "#7f1d1d",
-  "#581c87",
-  "#facc15",
-  "#f4f4f5",
+/** Farbauswahl: kräftige Töne (helle Schrift) und helle Töne (dunkle Schrift). */
+const palette: { label: string; colors: string[] }[] = [
+  {
+    label: "Strong",
+    colors: [
+      "#334155", "#1e3a8a", "#3730a3", "#5b21b6", "#86198f", "#9f1239", "#991b1b",
+      "#9a3412", "#854d0e", "#3f6212", "#166534", "#065f46", "#115e59", "#155e75",
+    ],
+  },
+  {
+    label: "Light",
+    colors: [
+      "#f4f4f5", "#e2e8f0", "#bfdbfe", "#c7d2fe", "#ddd6fe", "#f5d0fe", "#fecdd3",
+      "#fecaca", "#fed7aa", "#fef08a", "#d9f99d", "#bbf7d0", "#a7f3d0", "#a5f3fc",
+    ],
+  },
 ];
 
 /** Einstellungen eines Widgets: Titel, Farbe, Transparenz, Grösse und typabhängige Optionen. */
@@ -67,19 +73,18 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
 
       <fieldset>
         <legend>Color</legend>
+        {document.documentElement.dataset.theme === "terminal" && (
+          <p className="hint">The Terminal theme ignores widget colors – they show again in Light and Dark.</p>
+        )}
         <div className="swatches">
-          {palette.map((c) => (
-            <button
-              type="button"
-              key={c ?? "default"}
-              className={`swatch${c === color ? " selected" : ""}`}
-              style={{ background: c ?? "var(--surface)" }}
-              title={c ?? "Theme default"}
-              onClick={() => setColor(c)}
-            >
-              {c === null ? "A" : ""}
-            </button>
-          ))}
+          <button
+            type="button"
+            className={`swatch default${color === null ? " selected" : ""}`}
+            title="Theme default"
+            onClick={() => setColor(null)}
+          >
+            A
+          </button>
           <input
             type="color"
             title="Custom color"
@@ -87,6 +92,20 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
             onChange={(e) => setColor(e.target.value)}
           />
         </div>
+        {palette.map((row) => (
+          <div className="swatches" key={row.label} aria-label={row.label}>
+            {row.colors.map((c) => (
+              <button
+                type="button"
+                key={c}
+                className={`swatch${c === color ? " selected" : ""}`}
+                style={{ background: c }}
+                title={c}
+                onClick={() => setColor(c)}
+              />
+            ))}
+          </div>
+        ))}
       </fieldset>
 
       <label>
