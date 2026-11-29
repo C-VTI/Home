@@ -1,0 +1,35 @@
+export type User = { id: string; email: string; theme: "light" | "dark" | "terminal" };
+
+export class ApiError extends Error {
+  constructor(
+    public code: string,
+    public status: number,
+  ) {
+    super(code);
+  }
+}
+
+/** Ruft die eigene API auf (/api/...). Wirft ApiError mit dem Fehlercode des Servers. */
+export async function api<T = void>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(data.error ?? "server_error", res.status);
+  }
+  return (res.status === 204 ? undefined : await res.json()) as T;
+}
+
+const messages: Record<string, string> = {
+  invalid_input: "Please check your input. Passwords need at least 8 characters.",
+  invalid_credentials: "Wrong email or password.",
+  invalid_token: "This link is invalid or has expired. Please request a new one.",
+  rate_limited: "Too many attempts. Please wait a while and try again.",
+  unauthorized: "Please sign in again.",
+};
+
+export const errorMessage = (err: unknown) =>
+  (err instanceof ApiError && messages[err.code]) || "Something went wrong. Please try again.";

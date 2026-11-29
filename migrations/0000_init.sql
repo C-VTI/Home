@@ -41,7 +41,7 @@ CREATE INDEX `sessions_user_idx` ON `sessions` (`user_id`);--> statement-breakpo
 CREATE TABLE `users` (
 	`id` text PRIMARY KEY NOT NULL,
 	`email` text NOT NULL,
-	`password_hash` text NOT NULL,
+	`password_hash` text,
 	`email_verified_at` integer,
 	`theme` text DEFAULT 'dark' NOT NULL,
 	`background_key` text,

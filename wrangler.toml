@@ -8,3 +8,8 @@ database_name = "vti-home"
 # Platzhalter für die lokale Entwicklung. Wird ersetzt, sobald die D1-Datenbank in Cloudflare angelegt ist.
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
+
+[vars]
+# Basis-URL für Links in E-Mails. Lokal überschrieben in .dev.vars.
+APP_URL = "https://vti-home.pages.dev"
+MAIL_FROM = "Home <noreply@vti.earth>"

@@ -15,7 +15,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | ID | Anforderung | Prio |
 |----|-------------|------|
 | F-AUTH-01 | Anmeldung mit E-Mail-Adresse und Passwort. | M |
-| F-AUTH-02 | Selbstregistrierung, offen für alle (kein Einladungscode, kein Captcha). Die E-Mail-Adresse muss per Link bestätigt werden. Danach erscheint eine leere Seite. | M |
+| F-AUTH-02 | Selbstregistrierung, offen für alle (kein Einladungscode, kein Captcha): Man gibt nur die E-Mail-Adresse ein und setzt das Passwort über den Bestätigungslink. Danach erscheint eine leere Seite. | M |
 | F-AUTH-03 | Jeder Benutzer sieht und bearbeitet nur seine eigenen Inhalte; gespeichert wird serverseitig, damit alle Geräte dasselbe zeigen. | M |
 | F-AUTH-04 | Passwort vergessen: Reset per E-Mail-Link. | M |
 | F-AUTH-05 | So lange wie möglich angemeldet bleiben (Sitzung 1 Jahr, verlängert sich bei Nutzung). Abmelden ist möglich. | M |
@@ -123,4 +123,4 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 Können während der Umsetzung geklärt werden.
 
 - O-01 Backup der Daten und Bilder? Export/Import als JSON für Benutzer?
-- O-02 Reicht das CPU-Limit des Gratis-Plans (10 ms pro Anfrage) für das Passwort-Hashing? Sonst Workers Paid (5 $/Monat).
+- O-02 Reicht das CPU-Limit des Gratis-Plans (10 ms pro Anfrage) für das Passwort-Hashing? Lokal gemessen: ca. 9 ms. Nach dem ersten Deploy prüfen; sonst Workers Paid (5 $/Monat).

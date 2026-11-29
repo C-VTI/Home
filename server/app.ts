@@ -1,16 +1,29 @@
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import * as schema from "./db/schema";
+import type { AppEnv } from "./env";
+import { auth } from "./routes/auth";
 
-export type Env = {
-  DB: D1Database;
-  RESEND_API_KEY?: string;
-};
+export const app = new Hono<AppEnv>().basePath("/api");
 
-export const app = new Hono<{ Bindings: Env }>().basePath("/api");
+app.use(async (c, next) => {
+  c.set("db", drizzle(c.env.DB, { schema }));
+  await next();
+});
 
 app.get("/health", async (c) => {
-  const db = drizzle(c.env.DB);
-  const row = await db.get<{ ok: number }>(sql`select 1 as ok`);
+  const row = await c.var.db.get<{ ok: number }>(sql`select 1 as ok`);
   return c.json({ ok: true, db: row?.ok === 1 });
+});
+
+app.route("/auth", auth);
+
+app.onError((err, c) => {
+  // z. B. unlesbares JSON → 400 statt 500
+  if (err instanceof HTTPException && err.status < 500)
+    return c.json({ error: "invalid_input" }, err.status);
+  console.error(err);
+  return c.json({ error: "server_error" }, 500);
 });

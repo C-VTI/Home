@@ -6,7 +6,7 @@ Ziel-Adresse: `home.vti.earth`
 
 ## Status
 
-🟡 **Grundgerüst** – Projekt, Datenmodell und API-Gerüst stehen, noch keine Funktionen. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
+🟡 **In Arbeit** – Anmeldung fertig, Widgets folgen. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
 
 ## Architektur
 
@@ -51,11 +51,15 @@ npm run dev                # Frontend auf http://localhost:5173, API auf :8788
 | `npm run db:generate` | Nach Änderungen am Schema eine neue Migration erzeugen |
 | `npm run deploy` | Bauen und auf Cloudflare Pages veröffentlichen |
 
-Lokale Secrets (z. B. `RESEND_API_KEY`) gehören in die Datei `.dev.vars` – sie wird nicht eingecheckt.
+Lokale Einstellungen gehören in die Datei `.dev.vars` (wird nicht eingecheckt):
+
+```
+APP_URL=http://localhost:5173
+# RESEND_API_KEY=re_...   ohne Key werden E-Mails nur in die Konsole geschrieben
+```
 
 ## Nächste Schritte
 
-1. Anmeldung: Registrierung mit E-Mail-Bestätigung, Login, Passwort-Reset
-2. Widgets: Bookmarks, Notizen, Suche, Wetter, News
-3. Bearbeiten-Modus mit Drag & Drop
-4. D1-Datenbank in Cloudflare anlegen, deployen, Domain verbinden
+1. Widgets: Bookmarks, Notizen, Suche, Wetter, News
+2. Bearbeiten-Modus mit Drag & Drop
+3. D1-Datenbank in Cloudflare anlegen, deployen, Domain verbinden

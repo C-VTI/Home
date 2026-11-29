@@ -9,8 +9,8 @@ const createdAt = () =>
 export const users = sqliteTable("users", {
   id: id(),
   email: text("email").notNull().unique(),
-  /** Format: pbkdf2$<iterationen>$<salt-base64>$<hash-base64> */
-  passwordHash: text("password_hash").notNull(),
+  /** Format: pbkdf2$<iterationen>$<salt-base64>$<hash-base64>. null, bis das Passwort über den Bestätigungslink gesetzt ist. */
+  passwordHash: text("password_hash"),
   emailVerifiedAt: integer("email_verified_at", { mode: "timestamp" }),
   theme: text("theme", { enum: ["light", "dark", "terminal"] }).notNull().default("dark"),
   /** Schlüssel des Hintergrundbilds in R2; null = kein eigenes Bild. */
