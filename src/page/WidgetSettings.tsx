@@ -73,8 +73,8 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
 
       <fieldset>
         <legend>Color</legend>
-        {document.documentElement.dataset.theme === "terminal" && (
-          <p className="hint">The Terminal theme ignores widget colors – they show again in Light and Dark.</p>
+        {document.documentElement.dataset.theme !== "light" && (
+          <p className="hint">Widget colors are only used in the Light theme.</p>
         )}
         <div className="swatches">
           <button

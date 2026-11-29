@@ -4,6 +4,52 @@ import type { WidgetOf } from "../../shared/widgets";
 // Markdown-Bibliothek erst laden, wenn eine Notiz angezeigt wird (hält den Seitenstart schlank).
 const NoteMarkdown = lazy(() => import("./NoteMarkdown"));
 
+const tips: [syntax: string, result: string][] = [
+  ["# Title  ## Subtitle", "Headings"],
+  ["**bold**  *italic*", "Emphasis"],
+  ["- item", "List"],
+  ["1. item", "Numbered list"],
+  ["- [ ] todo  - [x] done", "Checklist"],
+  ["[text](https://…)", "Link (plain URLs work too)"],
+  ["`code`", "Inline code"],
+  ["> quote", "Quote"],
+  ["---", "Divider"],
+  ["| a | b |\n|---|---|\n| 1 | 2 |", "Table"],
+];
+
+/** "Markdown supported" – Klick öffnet ein Popup mit den wichtigsten Befehlen. */
+function MarkdownHelp() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="md-help">
+      <button
+        type="button"
+        className="link"
+        aria-expanded={open}
+        // mousedown verhindern, damit das Textfeld den Fokus behält
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setOpen((o) => !o)}
+      >
+        Markdown supported {open ? "▴" : "▾"}
+      </button>
+      {open && (
+        <table className="md-tips">
+          <tbody>
+            {tips.map(([syntax, result]) => (
+              <tr key={result}>
+                <td>
+                  <code>{syntax}</code>
+                </td>
+                <td>{result}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 /** Notiz in Markdown (F-NOTE-01, F-NOTE-02); im Bearbeiten-Modus ein Textfeld. */
 export function NotesWidget(props: {
   widget: WidgetOf<"notes">;
@@ -24,7 +70,7 @@ export function NotesWidget(props: {
           onChange={(e) => setText(e.target.value)}
           onBlur={() => text !== saved && props.onSave(text)}
         />
-        <p className="hint">Markdown supported.</p>
+        <MarkdownHelp />
       </>
     );
   }

@@ -4,7 +4,7 @@ import { backgroundUrl } from "./theme";
 
 const themes: { id: Theme; name: string; description: string }[] = [
   { id: "light", name: "Light", description: "Bright and clean" },
-  { id: "dark", name: "Dark", description: "Easy on the eyes" },
+  { id: "dark", name: "Dark", description: "Black and white" },
   { id: "terminal", name: "Terminal", description: "> green on black_" },
 ];
 
