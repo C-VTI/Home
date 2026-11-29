@@ -52,7 +52,7 @@ const attr = (v: Node, name: string) =>
   typeof v === "object" && v ? (v[`@_${name}`] as string | undefined) : undefined;
 
 /** Liest RSS 2.0 und Atom. Bild aus enclosure/media oder dem ersten <img> der Beschreibung. */
-export function parseFeed(xml: string): FeedItem[] {
+function parseFeed(xml: string): FeedItem[] {
   const doc = parser.parse(xml);
   const rssItems = list<Record<string, Node>>(doc?.rss?.channel?.item);
   const atomEntries = list<Record<string, Node>>(doc?.feed?.entry);

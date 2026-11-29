@@ -52,6 +52,8 @@ body {
 }
 
 .page {
+  max-width: 1800px;
+  margin: 0 auto;
   padding: 16px;
 }
 
@@ -133,6 +135,7 @@ form {
   justify-content: flex-end;
   align-items: center;
   color: var(--muted);
+  margin-bottom: 16px;
 }
 
 .empty {
@@ -166,11 +169,6 @@ form {
 
 /* ── Seite & Widgets ─────────────────────────────────────── */
 
-.page {
-  max-width: 1800px;
-  margin: 0 auto;
-}
-
 .muted {
   color: var(--muted);
 }
@@ -185,10 +183,6 @@ button.secondary {
   background: var(--surface);
   color: var(--fg);
   border: 1px solid var(--border);
-}
-
-.topbar {
-  margin-bottom: 16px;
 }
 
 .add-bar {

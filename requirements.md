@@ -1,6 +1,6 @@
 # Anforderungen – Browser-Startseite „Home"
 
-Status: **Entwurf** · Stand: 29.11.2026
+Status: **Version 1 umgesetzt** (offen: F-BM-05) · Stand: 29.11.2026
 
 Priorität: **M** = Muss · **S** = Soll · **Später** = nicht in der ersten Version
 
@@ -124,3 +124,4 @@ Können während der Umsetzung geklärt werden.
 
 - O-01 Backup der Daten und Bilder? Export/Import als JSON für Benutzer?
 - O-02 Reicht das CPU-Limit des Gratis-Plans (10 ms pro Anfrage) für das Passwort-Hashing? Lokal gemessen: ca. 9 ms; auf Cloudflare liefen erste Logins ohne Abbruch. Im Betrieb beobachten; sonst Workers Paid (5 $/Monat).
+- O-03 Aufräumen: Abgelaufene Sitzungen, E-Mail-Links, Rate-Limit-Zähler und Konten ohne Bestätigung bleiben liegen. Später per Cron-Worker regelmässig löschen.

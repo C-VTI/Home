@@ -21,7 +21,7 @@ export function WidgetFrame(props: {
 
   return (
     <section
-      className={`widget widget-${widget.type} size-${widget.size ?? "auto"}${editing ? " editing" : ""}`}
+      className={`widget widget-${widget.type}${editing ? " editing" : ""}`}
       data-tone={widget.color ? (isLight(widget.color) ? "light" : "dark") : undefined}
       style={style}
     >

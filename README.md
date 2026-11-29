@@ -6,7 +6,7 @@ Adresse: https://home.vti.earth
 
 ## Status
 
-🟡 **In Arbeit** – Anmeldung, alle Widgets (Bookmarks, Notizen, Suche, Wetter, News) und Drag & Drop funktionieren. Themes (Light, Dark, Terminal) und Hintergrundbild sind eingebaut. Anforderungen und Entscheidungen: [requirements.md](requirements.md)
+🟢 **Version 1 läuft.** Offen ist noch die Icon-Auswahl für Bookmarks (F-BM-05). Anforderungen, Entscheidungen und offene Fragen: [requirements.md](requirements.md)
 
 ## Architektur
 
@@ -25,12 +25,14 @@ Adresse: https://home.vti.earth
 ## Projektstruktur
 
 ```
-src/                 Frontend (React)
+src/                 Frontend (React): App, Anmeldung, Einstellungen, Themes (styles.css)
+src/page/            Seite, Spalten-Layout, Drag & Drop, Widget-Rahmen und -Einstellungen
+src/widgets/         Die einzelnen Widget-Typen
+public/              Favicon und App-Icons
 functions/api/       Einstieg für Cloudflare Pages Functions → server/app.ts
 server/app.ts        API (Hono), alle Routen unter /api
 server/routes/       auth, widgets, settings (Theme, Hintergrund), feed (RSS/Atom), favicon
-src/page/            Seite, Spalten-Layout, Widget-Rahmen und -Einstellungen
-src/widgets/         Die einzelnen Widget-Typen
+server/lib/          Passwort-Hashing, Sitzungen, E-Mail, Rate-Limiting
 server/db/schema.ts  Datenmodell (Drizzle) – Tabellen sind dort kommentiert
 shared/              Typen für Frontend und API (z. B. Widget-Einstellungen)
 migrations/          SQL-Migrationen, erzeugt aus dem Schema
@@ -53,8 +55,8 @@ npm run dev                # Frontend auf http://localhost:5173, API auf :8788
 | `npm run typecheck` | TypeScript prüfen |
 | `npm run build` | Produktions-Build nach `dist/` |
 | `npm run db:generate` | Nach Änderungen am Schema eine neue Migration erzeugen |
+| `npm run db:migrate:remote` | Neue Migrationen auf die Cloudflare-Datenbank anwenden – **vor** dem Deploy |
 | `npm run deploy` | Bauen und auf Cloudflare Pages veröffentlichen |
-| `npm run db:migrate:remote` | Neue Migrationen auf die Cloudflare-Datenbank anwenden (vor dem Deploy) |
 
 Lokale Einstellungen gehören in die Datei `.dev.vars` (wird nicht eingecheckt):
 
@@ -65,4 +67,5 @@ APP_URL=http://localhost:5173
 
 ## Nächste Schritte
 
-1. Rückmeldungen aus dem Alltag einarbeiten
+1. Icon-Bibliothek für Bookmarks (F-BM-05)
+2. Rückmeldungen aus dem Alltag einarbeiten
