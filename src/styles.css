@@ -832,8 +832,13 @@ input[type="range"] {
 [data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button) {
   background: transparent;
   color: var(--fg);
-  border: 1px solid var(--fg);
+  border: 0; /* die eckigen Klammern sind Rahmen genug */
   border-radius: 0;
+  padding-inline: 6px;
+}
+
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button):hover:not(:disabled) {
+  background: rgb(57 255 106 / 0.15);
 }
 
 [data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button)::before {
