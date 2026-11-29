@@ -123,4 +123,4 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 Können während der Umsetzung geklärt werden.
 
 - O-01 Backup der Daten und Bilder? Export/Import als JSON für Benutzer?
-- O-02 Reicht das CPU-Limit des Gratis-Plans (10 ms pro Anfrage) für das Passwort-Hashing? Lokal gemessen: ca. 9 ms. Nach dem ersten Deploy prüfen; sonst Workers Paid (5 $/Monat).
+- O-02 Reicht das CPU-Limit des Gratis-Plans (10 ms pro Anfrage) für das Passwort-Hashing? Lokal gemessen: ca. 9 ms; auf Cloudflare liefen erste Logins ohne Abbruch. Im Betrieb beobachten; sonst Workers Paid (5 $/Monat).

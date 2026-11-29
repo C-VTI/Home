@@ -2,7 +2,7 @@
 
 Eine selbst gebaute Startseite für den Browser, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben Inhalte zeigt: Bookmarks, Notizen, Wetter, News und eine Suche – frei angeordnet als Widgets, mit Login, drei Themes (Light, Dark, Terminal) und eigenem Hintergrundbild.
 
-Ziel-Adresse: `home.vti.earth`
+Ziel-Adresse: `home.vti.earth` · Aktuell erreichbar unter https://vti-home.pages.dev
 
 ## Status
 
@@ -54,6 +54,7 @@ npm run dev                # Frontend auf http://localhost:5173, API auf :8788
 | `npm run build` | Produktions-Build nach `dist/` |
 | `npm run db:generate` | Nach Änderungen am Schema eine neue Migration erzeugen |
 | `npm run deploy` | Bauen und auf Cloudflare Pages veröffentlichen |
+| `npm run db:migrate:remote` | Neue Migrationen auf die Cloudflare-Datenbank anwenden (vor dem Deploy) |
 
 Lokale Einstellungen gehören in die Datei `.dev.vars` (wird nicht eingecheckt):
 
@@ -66,4 +67,4 @@ APP_URL=http://localhost:5173
 
 1. Drag & Drop für Widgets und Bookmarks
 2. Themes (Light, Dark, Terminal) und Hintergrundbild
-3. D1-Datenbank in Cloudflare anlegen, deployen, Domain verbinden
+3. Domain `home.vti.earth` verbinden

@@ -5,8 +5,7 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "vti-home"
-# Platzhalter für die lokale Entwicklung. Wird ersetzt, sobald die D1-Datenbank in Cloudflare angelegt ist.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "99382357-211b-461d-8b1f-41fa10cea5d0"
 migrations_dir = "migrations"
 
 [vars]
