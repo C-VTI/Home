@@ -511,18 +511,22 @@ input[type="range"] {
   display: flex;
   gap: 10px;
   justify-content: space-between;
+  align-items: baseline;
   padding: 6px 0;
   font-size: 14px;
 }
 
 .news-list a {
   flex: 1;
-  min-width: 0; /* sonst wird der Link nie schmaler als sein Text → Widget zu breit */
+  min-width: 0;
   color: var(--fg);
   text-decoration: none;
+  /* höchstens zwei Zeilen, danach "…" */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 
 .news-list a:hover {
@@ -549,6 +553,10 @@ input[type="range"] {
 }
 
 /* Drag & Drop */
+.drag-slot {
+  min-width: 0; /* sonst wird der Container so breit wie sein Inhalt und ragt über die Spalte */
+}
+
 .drag-handle {
   cursor: grab;
   touch-action: none;
