@@ -6,7 +6,7 @@ Adresse: https://home.vti.earth
 
 ## Status
 
-🟢 **Version 1 läuft.** Offen ist noch die Icon-Auswahl für Bookmarks (F-BM-05). Anforderungen, Entscheidungen und offene Fragen: [requirements.md](requirements.md)
+🟢 **Version 1 läuft.** Anforderungen, Entscheidungen und offene Fragen: [requirements.md](requirements.md)
 
 ## Architektur
 
@@ -20,6 +20,7 @@ Adresse: https://home.vti.earth
 | E-Mail | Resend |
 | Wetter | Open-Meteo, direkt aus dem Browser abgefragt |
 | Favicons | Von der API ermittelt, im Cloudflare-Cache gespeichert |
+| Icon-Bibliothek | Dashboard Icons (Logos) und Lucide (Symbole), über die API geladen und gecacht |
 | DNS | Hosttech, CNAME `home` → `vti-home.pages.dev` |
 
 ## Projektstruktur
@@ -31,7 +32,7 @@ src/widgets/         Die einzelnen Widget-Typen
 public/              Favicon und App-Icons
 functions/api/       Einstieg für Cloudflare Pages Functions → server/app.ts
 server/app.ts        API (Hono), alle Routen unter /api
-server/routes/       auth, widgets, settings (Theme, Hintergrund), feed (RSS/Atom), favicon
+server/routes/       auth, widgets, settings (Theme, Hintergrund), feed (RSS/Atom), favicon, icons
 server/lib/          Passwort-Hashing, Sitzungen, E-Mail, Rate-Limiting
 server/db/schema.ts  Datenmodell (Drizzle) – Tabellen sind dort kommentiert
 shared/              Typen für Frontend und API (z. B. Widget-Einstellungen)
@@ -67,5 +68,9 @@ APP_URL=http://localhost:5173
 
 ## Nächste Schritte
 
-1. Icon-Bibliothek für Bookmarks (F-BM-05)
-2. Rückmeldungen aus dem Alltag einarbeiten
+1. Rückmeldungen aus dem Alltag einarbeiten
+
+## Credits
+
+- Logos: [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) – Apache-2.0
+- Symbole: [Lucide](https://lucide.dev) – ISC

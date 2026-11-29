@@ -44,7 +44,11 @@ const widgetPatch = z.object({
 const bookmarkInput = z.object({
   title: z.string().trim().min(1).max(100),
   url: httpUrl,
-  icon: z.string().max(100).nullable().optional(),
+  icon: z
+    .string()
+    .regex(/^(dashboard|lucide):[a-z0-9-]{1,80}$/)
+    .nullable()
+    .optional(),
 });
 
 const order = z.object({ ids: z.array(z.string()).max(500) });

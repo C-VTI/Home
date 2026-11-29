@@ -7,6 +7,7 @@ import type { AppEnv } from "./env";
 import { auth } from "./routes/auth";
 import { faviconRoutes } from "./routes/favicon";
 import { feedRoutes } from "./routes/feed";
+import { iconRoutes } from "./routes/icons";
 import { settingsRoutes } from "./routes/settings";
 import { widgetRoutes } from "./routes/widgets";
 
@@ -27,6 +28,7 @@ app.route("/widgets", widgetRoutes);
 app.route("/feed", feedRoutes);
 app.route("/favicon", faviconRoutes);
 app.route("/settings", settingsRoutes);
+app.route("/icons", iconRoutes);
 
 app.onError((err, c) => {
   // z. B. unlesbares JSON → 400 statt 500

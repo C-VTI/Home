@@ -768,18 +768,18 @@ input[type="range"] {
 }
 
 /* Knöpfe als [ ok ] */
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip) {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button) {
   background: transparent;
   color: var(--fg);
   border: 1px solid var(--fg);
   border-radius: 0;
 }
 
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip)::before {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button)::before {
   content: "[ ";
 }
 
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip)::after {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button)::after {
   content: " ]";
 }
 
@@ -821,7 +821,7 @@ input[type="range"] {
 }
 
 /* Icons und Emojis grün einfärben */
-[data-theme="terminal"] .favicon:not(.letter),
+[data-theme="terminal"] .favicon:not(.letter, .symbol),
 [data-theme="terminal"] .weather-icon,
 [data-theme="terminal"] .forecast td:nth-child(2),
 [data-theme="terminal"] .news-featured img {
@@ -846,4 +846,64 @@ input[type="range"] {
 
 [data-theme="terminal"] .bookmark:hover {
   background: rgb(57 255 106 / 0.12);
+}
+
+/* ── Icon-Bibliothek (F-BM-05) ───────────────────────────── */
+.favicon.symbol {
+  display: block;
+  background: var(--fg);
+  mask-size: 70%;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: 70%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+
+.icon-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.icon-choice .favicon {
+  width: 28px;
+  height: 28px;
+}
+
+.icon-picker {
+  display: grid;
+  gap: 8px;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.icon-grid button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+
+.icon-grid button:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.icon-grid button.selected {
+  border-color: var(--accent);
+}
+
+.icon-grid .favicon {
+  width: 32px;
+  height: 32px;
 }

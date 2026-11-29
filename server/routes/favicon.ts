@@ -28,7 +28,13 @@ export const faviconRoutes = new Hono<AppEnv>().use(requireUser).get(
     const icon = await findIcon(domain).catch(() => null);
     const response = icon
       ? new Response(icon.body, {
-          headers: { "Content-Type": icon.type, "Cache-Control": `public, max-age=${FOUND_TTL}` },
+          headers: {
+            "Content-Type": icon.type,
+            "Cache-Control": `public, max-age=${FOUND_TTL}`,
+            // Fremde Bilder (auch SVG) dürfen auf unserer Domain nie Skripte ausführen.
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+            "X-Content-Type-Options": "nosniff",
+          },
         })
       : new Response(null, { status: 404, headers: { "Cache-Control": `public, max-age=${MISSING_TTL}` } });
 

@@ -33,6 +33,11 @@ export const searchEngines: Record<SearchEngine, { name: string; url: string }> 
 
 export type Size = "S" | "M" | "L";
 
+/** Icon-Bibliotheken für Bookmarks (F-BM-05). */
+export const iconSets = ["dashboard", "lucide"] as const;
+export type IconSet = (typeof iconSets)[number];
+
+/** icon: null = Favicon der Website, sonst "<set>:<name>", z. B. "lucide:router". */
 export type Bookmark = { id: string; title: string; url: string; icon: string | null };
 
 type WidgetBase = {

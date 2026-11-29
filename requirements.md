@@ -1,6 +1,6 @@
 # Anforderungen – Browser-Startseite „Home"
 
-Status: **Version 1 umgesetzt** (offen: F-BM-05) · Stand: 29.11.2026
+Status: **Version 1 umgesetzt** · Stand: 29.11.2026
 
 Priorität: **M** = Muss · **S** = Soll · **Später** = nicht in der ersten Version
 
@@ -41,7 +41,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | F-BM-02 | Bookmarks anlegen, bearbeiten, löschen, sortieren. | M |
 | F-BM-03 | Bookmarks öffnen immer in einem neuen Tab. | M |
 | F-BM-04 | Icon = Favicon der Website, automatisch ermittelt und zwischengespeichert. Fallback: Anfangsbuchstabe. | M |
-| F-BM-05 | Alternativ ein Icon aus einer freien Icon-Bibliothek wählen (z. B. für Router, NAS). | S |
+| F-BM-05 | Alternativ ein Icon aus einer freien Icon-Bibliothek wählen (z. B. für Router, NAS). Standard bleibt das Favicon; die Bibliothek ist eine Option im Bookmark-Formular mit manueller Suche. | S |
 
 ### 2.4 Notizen
 
@@ -116,7 +116,7 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 | E-03 | Tech-Stack | TypeScript, React + Vite (Frontend), [Hono](https://hono.dev) (API), [dnd-kit](https://dndkit.com) (Drag & Drop), [Drizzle](https://orm.drizzle.team) (Datenbankzugriff und Migrationen für D1). | Verbreitet, leichtgewichtig, laufen auf Cloudflare; Hono läuft auf Pages und Workers gleich. |
 | E-04 | Wetter | [Open-Meteo](https://open-meteo.com) inkl. Orts-Suche. | Kostenlos, kein API-Key, nutzt u. a. das MeteoSchweiz-Modell. |
 | E-05 | E-Mail-Versand | [Resend](https://resend.com), Absender `noreply@vti.earth`. DNS-Einträge bei Hosttech (Subdomain `send`, `resend._domainkey`) – berühren die Office-365-Einträge nicht. API-Key als Pages-Secret. | Gratis-Bereich reicht, einfache Integration. |
-| E-06 | Icons | Kandidaten: [Lucide](https://lucide.dev), [Tabler Icons](https://tabler.io/icons), [Simple Icons](https://simpleicons.org), [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons). Lizenzen vor Verwendung prüfen. | Frei, decken Geräte, Marken und Self-Hosting-Apps ab. |
+| E-06 | Icons | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (Logos, Apache-2.0) und [Lucide](https://lucide.dev) (Symbole, ISC). Über die eigene API geladen und im Cloudflare-Cache gehalten. Keine automatischen Vorschläge, kein eigener Upload. | Logos für Geräte/Apps plus allgemeine Symbole für alles ohne Logo; Lucide-Symbole übernehmen die Theme-Farbe. |
 
 ## 6. Offene Fragen
 

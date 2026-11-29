@@ -4,6 +4,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { type FormEvent, useState } from "react";
 import type { Bookmark, WidgetOf } from "../../shared/widgets";
 import { api, errorMessage } from "../api";
+import { IconPicker, LibraryIcon } from "./IconPicker";
 
 /** Bookmark-Gruppe: Kacheln mit Favicon und Titel; im Bearbeiten-Modus anlegen/ändern/löschen. */
 export function BookmarksWidget(props: {
@@ -73,12 +74,12 @@ export function BookmarksWidget(props: {
       {widget.bookmarks.map((b) =>
         editing ? (
           <button key={b.id} className="bookmark" onClick={() => setForm(b)} title="Edit bookmark">
-            <Favicon url={b.url} title={b.title} />
+            <BookmarkIcon bookmark={b} />
             <span>{b.title}</span>
           </button>
         ) : (
           <a key={b.id} className="bookmark" href={b.url} target="_blank" rel="noopener noreferrer">
-            <Favicon url={b.url} title={b.title} />
+            <BookmarkIcon bookmark={b} />
             <span>{b.title}</span>
           </a>
         ),
@@ -105,7 +106,7 @@ function SortableBookmark({ bookmark, onEdit }: { bookmark: Bookmark; onEdit: ()
       {...attributes}
       {...listeners}
     >
-      <Favicon url={bookmark.url} title={bookmark.title} />
+      <BookmarkIcon bookmark={bookmark} />
       <span>{bookmark.title}</span>
     </button>
   );
@@ -127,13 +128,15 @@ function BookmarkForm(props: {
 }) {
   const [url, setUrl] = useState(props.bookmark?.url ?? "");
   const [title, setTitle] = useState(props.bookmark?.title ?? "");
+  const [icon, setIcon] = useState(props.bookmark?.icon ?? null);
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function save(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    const fullUrl = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
-    const body = { url: fullUrl, title: title.trim() || titleFromUrl(fullUrl) };
+    const fullUrl = fullUrlOf(url);
+    const body = { url: fullUrl, title: title.trim() || titleFromUrl(fullUrl), icon };
     try {
       const { bookmark } = props.bookmark
         ? await api<{ bookmark: Bookmark }>(`/widgets/bookmarks/${props.bookmark.id}`, body, "PATCH")
@@ -164,6 +167,30 @@ function BookmarkForm(props: {
           onChange={(e) => setTitle(e.target.value)}
         />
       </label>
+      <fieldset>
+        <legend>Icon</legend>
+        <div className="icon-choice">
+          {icon && <LibraryIcon id={icon} />}
+          <span>{icon ? icon.split(":")[1] : "Website favicon (default)"}</span>
+          {icon ? (
+            <button type="button" className="link" onClick={() => setIcon(null)}>
+              Use favicon
+            </button>
+          ) : null}
+          <button type="button" className="link" onClick={() => setPicking((p) => !p)}>
+            {picking ? "Close" : "Choose icon…"}
+          </button>
+        </div>
+        {picking && (
+          <IconPicker
+            selected={icon}
+            onSelect={(id) => {
+              setIcon(id);
+              setPicking(false);
+            }}
+          />
+        )}
+      </fieldset>
       {error && <p className="error">{error}</p>}
       <div className="settings-actions">
         <button>Save</button>
@@ -178,6 +205,12 @@ function BookmarkForm(props: {
       </div>
     </form>
   );
+}
+
+/** Gewähltes Bibliotheks-Icon (F-BM-05), sonst das Favicon der Website. */
+function BookmarkIcon({ bookmark }: { bookmark: Pick<Bookmark, "url" | "title" | "icon"> }) {
+  if (bookmark.icon) return <LibraryIcon id={bookmark.icon} />;
+  return <Favicon key={bookmark.url} url={bookmark.url} title={bookmark.title} />;
 }
 
 /** Favicon über die eigene API; wenn keins gefunden wird, der Anfangsbuchstabe (F-BM-04). */
@@ -195,6 +228,9 @@ function Favicon({ url, title }: { url: string; title: string }) {
     />
   );
 }
+
+const fullUrlOf = (url: string) =>
+  /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
 
 function hostOf(url: string) {
   try {
