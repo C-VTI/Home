@@ -1,6 +1,6 @@
 # Home – persönliche Browser-Startseite
 
-Eine selbst gebaute Startseite für den Browser, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben Inhalte zeigt: Bookmarks, Notizen, Wetter, News, Kalender und eine Suche – frei angeordnet als Widgets, mit Login, drei Themes (Light, Dark, Terminal) und eigenem Hintergrundbild.
+Eine selbst gebaute Startseite für den Browser, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben Inhalte zeigt: Bookmarks, Notizen, Wetter, News, Kalender und eine Suche – frei angeordnet als Widgets, mit Login, vier Themes (Light, Dark, Terminal, Winter) und eigenem Hintergrundbild.
 
 Adresse: https://home.vti.earth
 
@@ -12,13 +12,14 @@ Adresse: https://home.vti.earth
 
 | Teil | Technik |
 |------|---------|
-| Frontend | React, Vite, TypeScript, dnd-kit, react-markdown |
+| Frontend | React, Vite, TypeScript, dnd-kit, react-markdown, ical.js |
 | API | Hono auf Cloudflare Pages Functions |
 | Cron-Jobs | Cloudflare Worker (später, für den Website-Watcher) |
 | Datenbank | Cloudflare D1 mit Drizzle |
 | Hintergrundbild | In D1 gespeichert (im Browser verkleinert) |
 | E-Mail | Resend |
 | Wetter | Open-Meteo, direkt aus dem Browser abgefragt |
+| News, Kalender | Von der API abgerufen und 15 Minuten in D1 zwischengespeichert; Kalender (ICS) werden im Browser ausgewertet |
 | Favicons | Von der API ermittelt, im Cloudflare-Cache gespeichert |
 | Icon-Bibliothek | Dashboard Icons (Logos) und Lucide (Symbole), über die API geladen und gecacht |
 | DNS | Hosttech, CNAME `home` → `vti-home.pages.dev` |
@@ -32,14 +33,14 @@ src/widgets/         Die einzelnen Widget-Typen
 public/              Favicon und App-Icons
 functions/api/       Einstieg für Cloudflare Pages Functions → server/app.ts
 server/app.ts        API (Hono), alle Routen unter /api
-server/routes/       auth, pages, widgets, settings (Theme, Hintergrund), feed (RSS/Atom), favicon, icons
+server/routes/       auth, pages, widgets, settings (Theme, Hintergrund), feed (RSS/Atom), calendar (ICS), favicon, icons
 server/lib/          Passwort-Hashing, Sitzungen, E-Mail, Rate-Limiting
 server/db/schema.ts  Datenmodell (Drizzle) – Tabellen sind dort kommentiert
-shared/              Typen für Frontend und API (z. B. Widget-Einstellungen)
+shared/              Typen für Frontend und API (z. B. Widget-Einstellungen), ICS-Auswertung und -Filter
 migrations/          SQL-Migrationen, erzeugt aus dem Schema
 ```
 
-**Datenmodell:** `users` → `sessions`, `email_tokens`, `backgrounds`, `pages` → `widgets` → `bookmarks`; dazu `feed_cache` und `rate_limits`. Die typabhängigen Einstellungen eines Widgets (Notiztext, Wetter-Ort, Feed-URL, Suchmaschine) stehen als JSON in `widgets.config`. Farbe und Transparenz sind eigene Spalten pro Widget; Theme und Hintergrundbild gehören zum Benutzer. Jeder Benutzer hat mindestens eine Seite; `/?page=<slug>` öffnet eine bestimmte Seite (z. B. als Startseite eines Geräts), ohne Parameter die erste.
+**Datenmodell:** `users` → `sessions`, `email_tokens`, `backgrounds`, `pages` → `widgets` → `bookmarks`; dazu `feed_cache` (News und Kalender) und `rate_limits`. Die typabhängigen Einstellungen eines Widgets (Notiztext, Wetter-Ort, Feed-URL, Kalender-URL, Suchmaschine) stehen als JSON in `widgets.config`. Farbe und Transparenz sind eigene Spalten pro Widget; Theme und Hintergrundbild gehören zum Benutzer. Jeder Benutzer hat mindestens eine Seite; `/?page=<slug>` öffnet eine bestimmte Seite (z. B. als Startseite eines Geräts), ohne Parameter die erste.
 
 ## Entwicklung
 

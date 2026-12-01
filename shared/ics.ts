@@ -8,7 +8,7 @@ import type { CalendarEvent } from "./widgets";
  * Der Server holt die Datei nur ab und entfernt vergangene Termine (dropPastEvents).
  */
 
-/** So viele Termine werden geliefert (Maximum im Widget), gesucht in wachsenden Zeiträumen. */
+/** So viele Termine werden geliefert (= höchste Anzahl in den Widget-Einstellungen), gesucht in wachsenden Zeiträumen. */
 const MAX_EVENTS = 30;
 const HORIZON_DAYS = [14, 60, 180];
 /** Schutz vor sehr alten täglichen Serien: so viele Wiederholungen werden höchstens durchlaufen. */
@@ -22,6 +22,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 export function upcomingEvents(ics: string, tz: string, now: Date): CalendarEvent[] {
   const from = now.getTime();
+  // Der Server hat schon gefiltert, aber evtl. vor bis zu 15 Minuten (Cache) – kostet kaum etwas.
   const root = new ICAL.Component(ICAL.parse(dropPastEvents(ics, from - 2 * DAY_MS)));
   const all = root.getAllSubcomponents("vevent");
 
@@ -101,9 +102,10 @@ const isCancelled = (comp: ICAL.Component) =>
 
 /**
  * Startpunkt für die Expansion einer Serie. ical.js beginnt sonst beim allerersten Termin –
- * bei einer wöchentlichen Serie seit Jahren sind das Hunderte Schritte. Einfache tägliche und
- * wöchentliche Serien ohne COUNT werden darum um ganze Intervalle bis kurz vor heute verschoben;
- * so bleiben Wochentag, Uhrzeit (auch über Sommerzeit) und Ausnahmen gleich.
+ * bei einer wöchentlichen Serie seit Jahren sind das Hunderte Schritte. Einfache Serien ohne COUNT
+ * (täglich; wöchentlich; monatlich am selben Tag; jährlich am selben Datum) werden darum um ganze
+ * Intervalle bis kurz vor heute verschoben; Wochentag, Uhrzeit (auch über Sommerzeit) und
+ * Ausnahmen bleiben gleich. Komplexere Regeln (z. B. "jeden 2. Mittwoch") laufen ab Beginn.
  */
 function fastForward(event: ICAL.Event, from: number): ICAL.Time | undefined {
   const comp = event.component;
@@ -199,7 +201,7 @@ function offset(ms: number, tz: string) {
   return local - Math.floor(ms / 1000) * 1000;
 }
 
-export function isTimeZone(tz: string) {
+function isTimeZone(tz: string) {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: tz });
     return true;

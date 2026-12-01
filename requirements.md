@@ -6,7 +6,7 @@ Priorität: **M** = Muss · **S** = Soll · **Später** = nicht in der ersten Ve
 
 ## 1. Ziel
 
-Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben persönlichen Inhalte zeigt: Bookmarks, Notizen, Wetter, News und eine Suche – frei angeordnet als Widgets. Mehrere Benutzer registrieren und verwalten sich selbst.
+Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben persönlichen Inhalte zeigt: Bookmarks, Notizen, Wetter, News, Kalender und eine Suche – frei angeordnet als Widgets. Mehrere Benutzer registrieren und verwalten sich selbst.
 
 ## 2. Funktionale Anforderungen
 
@@ -70,7 +70,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 
 | ID | Anforderung | Prio |
 |----|-------------|------|
-| F-CAL-01 | Ein Kalender pro Kalender-Widget über eine ICS-URL (`https://` oder `webcal://`), serverseitig abgerufen und 15 Minuten zwischengespeichert. Serientermine inkl. Ausnahmen, ganztägige Termine und Zeitzonen werden berücksichtigt; abgesagte Termine nicht angezeigt. | M |
+| F-CAL-01 | Ein Kalender pro Kalender-Widget über eine ICS-URL (`https://` oder `webcal://`), serverseitig abgerufen (ohne vergangene Termine) und 15 Minuten zwischengespeichert, im Browser ausgewertet (siehe E-07). Serientermine inkl. Ausnahmen, ganztägige Termine und Zeitzonen werden berücksichtigt; abgesagte Termine nicht angezeigt. | M |
 | F-CAL-02 | Die nächsten x Termine (wählbar), nach Tagen gruppiert (Today, Tomorrow, Wochentag) mit Start-/Endzeit und Ort (Link zu Google Maps bzw. Video-Link). Laufende Termine hervorgehoben, bald beginnende mit „in x min“. | S |
 
 ### 2.7 Suche
@@ -114,7 +114,7 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 - Admin-Rolle, 2FA, Passkeys
 - Anpassen einer fertigen Open-Source-Startseite (Homarr, Dashy, …) – es wird selbst gebaut
 
-**Vorerst nicht (eventuell später):** Tooltip/Beschreibung bei Bookmarks, Import von Bookmarks, Bookmarks zwischen Widgets verschieben, weitere Widgets (Uhr, Kalender, To-do, …), Suchvorschläge und Bookmark-Suche im Suchfeld, Installation als Web-App (PWA) und Offline-Anzeige, mehrere Hintergrundbilder.
+**Vorerst nicht (eventuell später):** Tooltip/Beschreibung bei Bookmarks, Import von Bookmarks, Bookmarks zwischen Widgets verschieben, weitere Widgets (Uhr, To-do, …), Suchvorschläge und Bookmark-Suche im Suchfeld, Installation als Web-App (PWA) und Offline-Anzeige, mehrere Hintergrundbilder.
 
 ## 5. Technische Entscheidungen
 
@@ -122,10 +122,11 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 |---|-------|--------------|------------|
 | E-01 | Hosting | **Cloudflare Pages (klassisch)**, Projekt `vti-home`: Frontend und API (Pages Functions). Ein separater **Worker** für Cron-Jobs erst, wenn nötig (Watcher); News werden beim Abruf geladen und zwischengespeichert. **D1** als Datenbank, auch für das Hintergrundbild (im Browser auf max. 2560 px / 1 MB verkleinert). R2 erst, wenn grössere Dateien nötig werden (R2 verlangt eine hinterlegte Zahlungsmethode). | Gratis, schnell, kaum Wartung. Verglichen mit Cloudflare Workers, Azure Static Web Apps und Azure Container Apps. |
 | E-02 | Domain & DNS | DNS bleibt bei Hosttech. CNAME `home.vti.earth` → `vti-home.pages.dev` (erst anlegen, nachdem die Domain im Pages-Dashboard eingetragen ist). | Workers-Domains bräuchten Cloudflare-DNS. Pages wird nicht abgeschaltet, bekommt aber keine neuen Funktionen; der Code bleibt auf Workers übertragbar. |
-| E-03 | Tech-Stack | TypeScript, React + Vite (Frontend), [Hono](https://hono.dev) (API), [dnd-kit](https://dndkit.com) (Drag & Drop), [Drizzle](https://orm.drizzle.team) (Datenbankzugriff und Migrationen für D1), [react-markdown](https://github.com/remarkjs/react-markdown) (Notizen, wird erst bei Bedarf geladen). | Verbreitet, leichtgewichtig, laufen auf Cloudflare; Hono läuft auf Pages und Workers gleich. |
+| E-03 | Tech-Stack | TypeScript, React + Vite (Frontend), [Hono](https://hono.dev) (API), [dnd-kit](https://dndkit.com) (Drag & Drop), [Drizzle](https://orm.drizzle.team) (Datenbankzugriff und Migrationen für D1), [react-markdown](https://github.com/remarkjs/react-markdown) (Notizen) und [ical.js](https://github.com/kewisch/ical.js) (Kalender), beide erst bei Bedarf geladen. | Verbreitet, leichtgewichtig, laufen auf Cloudflare; Hono läuft auf Pages und Workers gleich. |
 | E-04 | Wetter | [Open-Meteo](https://open-meteo.com) inkl. Orts-Suche. | Kostenlos, kein API-Key, nutzt u. a. das MeteoSchweiz-Modell. |
 | E-05 | E-Mail-Versand | [Resend](https://resend.com), Absender `noreply@vti.earth`. DNS-Einträge bei Hosttech (Subdomain `send`, `resend._domainkey`) – berühren die Office-365-Einträge nicht. API-Key als Pages-Secret. | Gratis-Bereich reicht, einfache Integration. |
 | E-06 | Icons | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (Logos, Apache-2.0) und [Lucide](https://lucide.dev) (Symbole, ISC). Über die eigene API geladen und im Cloudflare-Cache gehalten. Keine automatischen Vorschläge, kein eigener Upload. | Logos für Geräte/Apps plus allgemeine Symbole für alles ohne Logo; Lucide-Symbole übernehmen die Theme-Farbe. |
+| E-07 | Kalender | ICS-Dateien holt die API ab, entfernt vergangene Termine mit einem Textfilter und speichert sie 15 Minuten in D1. Serientermine rechnet der Browser mit ical.js aus. | Grosse Outlook-Kalender (~1 MB, über 100 Serien) brauchen dafür 60–120 ms CPU; Pages Functions im Gratis-Plan erlauben 10 ms. Der Abruf bleibt auf dem Server (CORS, Cache). |
 
 ## 6. Offene Fragen
 

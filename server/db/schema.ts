@@ -114,7 +114,10 @@ export const bookmarks = sqliteTable(
   (t) => [index("bookmarks_widget_idx").on(t.widgetId, t.position)],
 );
 
-/** Zwischenspeicher für RSS/Atom-Feeds, von allen Benutzern geteilt. */
+/**
+ * Zwischenspeicher für RSS/Atom-Feeds (items: Einträge) und Kalender (url "ics:<url>", items:
+ * ICS-Text ohne vergangene Termine), von allen Benutzern geteilt.
+ */
 export const feedCache = sqliteTable("feed_cache", {
   url: text("url").primaryKey(),
   fetchedAt: integer("fetched_at", { mode: "timestamp" }).notNull(),
