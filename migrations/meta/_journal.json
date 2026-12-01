@@ -15,6 +15,13 @@
       "when": 1795959600393,
       "tag": "0001_backgrounds",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796119075184,
+      "tag": "0002_pages",
+      "breakpoints": true
     }
   ]
 }

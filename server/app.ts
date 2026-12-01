@@ -8,6 +8,7 @@ import { auth } from "./routes/auth";
 import { faviconRoutes } from "./routes/favicon";
 import { feedRoutes } from "./routes/feed";
 import { iconRoutes } from "./routes/icons";
+import { pageRoutes } from "./routes/pages";
 import { settingsRoutes } from "./routes/settings";
 import { widgetRoutes } from "./routes/widgets";
 
@@ -24,6 +25,7 @@ app.get("/health", async (c) => {
 });
 
 app.route("/auth", auth);
+app.route("/pages", pageRoutes);
 app.route("/widgets", widgetRoutes);
 app.route("/feed", feedRoutes);
 app.route("/favicon", faviconRoutes);

@@ -10,6 +10,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { type HTMLAttributes, type ReactNode, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Bookmark, Widget, WidgetPatch, WidgetType } from "../../shared/widgets";
 import { api } from "../api";
 import { BookmarksWidget } from "../widgets/Bookmarks";
@@ -33,8 +34,17 @@ const addable: { type: WidgetType; label: string }[] = [
   { type: "news", label: "News" },
 ];
 
-export function Page({ editing }: { editing: boolean }) {
-  const [widgets, setWidgets] = useState<Widget[] | null>(null);
+/** Zuletzt geladene Widgets pro Seite: Beim Zurückwechseln erscheint die Seite sofort. */
+const cache = new Map<string, Widget[]>();
+
+export function Page(props: {
+  pageId: string;
+  editing: boolean;
+  /** Platz in der Kopfzeile für eine Suche mit "inHeader". */
+  headerSlot: HTMLElement | null;
+}) {
+  const { pageId, editing, headerSlot } = props;
+  const [widgets, setWidgets] = useState<Widget[] | null>(() => cache.get(pageId) ?? null);
   const [failed, setFailed] = useState(false);
   const [settingsFor, setSettingsFor] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
@@ -46,10 +56,14 @@ export function Page({ editing }: { editing: boolean }) {
   useSearchShortcut();
 
   useEffect(() => {
-    api<{ widgets: Widget[] }>("/widgets")
+    api<{ widgets: Widget[] }>(`/widgets?page=${encodeURIComponent(pageId)}`)
       .then((r) => setWidgets(r.widgets))
-      .catch(() => setFailed(true));
-  }, []);
+      .catch(() => cache.has(pageId) || setFailed(true));
+  }, [pageId]);
+
+  useEffect(() => {
+    if (widgets) cache.set(pageId, widgets);
+  }, [pageId, widgets]);
 
   useEffect(() => {
     if (!editing) setSettingsFor(null);
@@ -86,7 +100,7 @@ export function Page({ editing }: { editing: boolean }) {
   }
 
   async function add(type: WidgetType) {
-    const { widget } = await api<{ widget: Widget }>("/widgets", { type });
+    const { widget } = await api<{ widget: Widget }>("/widgets", { type, pageId });
     setWidgets((ws) => [...ws!, widget]);
     if (type !== "bookmarks" && type !== "notes") setSettingsFor(widget.id);
   }
@@ -94,12 +108,22 @@ export function Page({ editing }: { editing: boolean }) {
   if (failed) return <p className="empty">Could not load your page. Please reload.</p>;
   if (!widgets) return null;
 
+  // Eine Suche mit "inHeader" wandert ab 3 Spalten in die Kopfzeile – nicht beim Bearbeiten,
+  // damit man sie dort weiterhin einstellen und verschieben kann.
+  const headerSearch =
+    headerSlot && !editing && columns >= 3
+      ? widgets.find((w) => w.type === "search" && w.config.inHeader)
+      : undefined;
+  const gridWidgets = widgets.filter((w) => w !== headerSearch);
+
   // Reihenfolge zeilenweise auf die Spalten verteilen: 1 2 3 / 4 5 6 / …
   const cols: Widget[][] = Array.from({ length: columns }, () => []);
-  widgets.forEach((w, i) => cols[i % columns]!.push(w));
+  gridWidgets.forEach((w, i) => cols[i % columns]!.push(w));
 
   return (
     <>
+      {headerSearch?.type === "search" &&
+        createPortal(<SearchWidget widget={headerSearch} />, headerSlot!)}
       {editing && (
         <div className="add-bar">
           <span>Add widget:</span>
@@ -111,7 +135,7 @@ export function Page({ editing }: { editing: boolean }) {
         </div>
       )}
       {widgets.length === 0 && !editing && (
-        <p className="empty">Your page is empty. Click “Edit” to add widgets.</p>
+        <p className="empty">This page is empty. Click “Edit” to add widgets.</p>
       )}
       <DndContext
         sensors={sensors}

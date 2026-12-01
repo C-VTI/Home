@@ -9,7 +9,8 @@ export type SearchEngine = "google" | "duckduckgo" | "startpage";
 export type WidgetConfig = {
   bookmarks: Record<string, never>;
   notes: { text: string };
-  search: { engine: SearchEngine };
+  /** inHeader: auf grossen Bildschirmen in der Kopfzeile statt im Raster. */
+  search: { engine: SearchEngine; inHeader?: boolean };
   weather: { place: string | null; latitude: number | null; longitude: number | null };
   news: { feedUrl: string };
 };
@@ -77,3 +78,19 @@ export type FeedItem = {
   summary: string;
   image: string | null;
 };
+
+/** Eine Seite des Benutzers. slug steht in der URL: /?page=<slug>. */
+export type Page = { id: string; name: string; slug: string };
+
+/** "Mein Projekt!" → "mein-projekt" (für die URL). */
+export function slugify(name: string) {
+  const slug = name
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/, "");
+  return slug || "page";
+}

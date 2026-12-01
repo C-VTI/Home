@@ -27,19 +27,19 @@ Adresse: https://home.vti.earth
 
 ```
 src/                 Frontend (React): App, Anmeldung, Einstellungen, Themes (styles.css)
-src/page/            Seite, Spalten-Layout, Drag & Drop, Widget-Rahmen und -Einstellungen
+src/page/            Seiten-Tabs, Seite, Spalten-Layout, Drag & Drop, Widget-Rahmen und -Einstellungen
 src/widgets/         Die einzelnen Widget-Typen
 public/              Favicon und App-Icons
 functions/api/       Einstieg für Cloudflare Pages Functions → server/app.ts
 server/app.ts        API (Hono), alle Routen unter /api
-server/routes/       auth, widgets, settings (Theme, Hintergrund), feed (RSS/Atom), favicon, icons
+server/routes/       auth, pages, widgets, settings (Theme, Hintergrund), feed (RSS/Atom), favicon, icons
 server/lib/          Passwort-Hashing, Sitzungen, E-Mail, Rate-Limiting
 server/db/schema.ts  Datenmodell (Drizzle) – Tabellen sind dort kommentiert
 shared/              Typen für Frontend und API (z. B. Widget-Einstellungen)
 migrations/          SQL-Migrationen, erzeugt aus dem Schema
 ```
 
-**Datenmodell:** `users` → `sessions`, `email_tokens`, `backgrounds`, `widgets` → `bookmarks`; dazu `feed_cache` und `rate_limits`. Die typabhängigen Einstellungen eines Widgets (Notiztext, Wetter-Ort, Feed-URL, Suchmaschine) stehen als JSON in `widgets.config`. Farbe und Transparenz sind eigene Spalten pro Widget; Theme und Hintergrundbild gehören zum Benutzer.
+**Datenmodell:** `users` → `sessions`, `email_tokens`, `backgrounds`, `pages` → `widgets` → `bookmarks`; dazu `feed_cache` und `rate_limits`. Die typabhängigen Einstellungen eines Widgets (Notiztext, Wetter-Ort, Feed-URL, Suchmaschine) stehen als JSON in `widgets.config`. Farbe und Transparenz sind eigene Spalten pro Widget; Theme und Hintergrundbild gehören zum Benutzer. Jeder Benutzer hat mindestens eine Seite; `/?page=<slug>` öffnet eine bestimmte Seite (z. B. als Startseite eines Geräts), ohne Parameter die erste.
 
 ## Entwicklung
 

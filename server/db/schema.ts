@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { themes, widgetTypes } from "../../shared/widgets";
 
 const id = () => text("id").primaryKey();
@@ -41,9 +41,27 @@ export const emailTokens = sqliteTable("email_tokens", {
   expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
 });
 
+/**
+ * Eine Seite eines Benutzers (z. B. "Work", "Private"). Jeder Benutzer hat mindestens eine.
+ * Der slug steht in der URL (?page=work), damit man eine Seite als Lesezeichen/Startseite setzen kann.
+ */
+export const pages = sqliteTable(
+  "pages",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    position: integer("position").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("pages_user_slug_idx").on(t.userId, t.slug)],
+);
 
 /**
- * Ein Widget auf der Seite eines Benutzers. Die Reihenfolge (position) ist für alle
+ * Ein Widget auf einer Seite eines Benutzers. Die Reihenfolge (position) ist für alle
  * Bildschirmbreiten gleich; die Spalten ergeben sich aus der Breite.
  * config enthält die typabhängigen Einstellungen als JSON (siehe shared/widgets.ts).
  */
@@ -54,6 +72,12 @@ export const widgets = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    /**
+     * In der Datenbank nullable, weil SQLite eine NOT-NULL-Spalte mit Fremdschlüssel nur per
+     * Neuaufbau der Tabelle ergänzen kann – und der würde per Cascade alle Bookmarks löschen.
+     * Die API setzt sie immer.
+     */
+    pageId: text("page_id").references(() => pages.id, { onDelete: "cascade" }),
     type: text("type", { enum: widgetTypes }).notNull(),
     title: text("title").notNull(),
     position: integer("position").notNull(),
@@ -67,7 +91,10 @@ export const widgets = sqliteTable(
     createdAt: createdAt(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
   },
-  (t) => [index("widgets_user_idx").on(t.userId, t.position)],
+  (t) => [
+    index("widgets_user_idx").on(t.userId, t.position),
+    index("widgets_page_idx").on(t.pageId, t.position),
+  ],
 );
 
 /** Ein Bookmark in einem Bookmark-Widget. */

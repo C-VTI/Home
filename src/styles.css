@@ -143,15 +143,24 @@ form {
   margin: 18px 0 0;
 }
 
+/* Kopfzeile: Seiten-Tabs links, Menü rechts */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
 /* Menüleiste als "Pille" rechts oben – mit eigenem Hintergrund, damit sie auf jedem Bild lesbar bleibt */
 .topbar {
   display: flex;
   gap: 12px;
   align-items: center;
-  width: fit-content;
+  min-width: 0;
   max-width: 100%;
-  margin: 0 0 16px auto;
-  padding: 6px 8px 6px 16px;
+  margin-left: auto;
+  padding: 6px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   backdrop-filter: blur(10px);
@@ -159,10 +168,103 @@ form {
   color: var(--fg);
 }
 
-.topbar > .muted {
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* Seiten als Tabs in derselben Pillenform; bei vielen Seiten seitlich scrollbar */
+.page-tabs {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  align-self: stretch; /* gleich hoch wie die Menüleiste */
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.page-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.page-tabs a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--fg);
+  opacity: 0.75;
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.page-tabs a:hover {
+  opacity: 1;
+}
+
+.page-tabs a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  opacity: 1;
+}
+
+.page-tabs .icon-button {
+  padding: 4px 12px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.page-bar input {
+  padding: 6px 10px;
+  width: 14em;
+  max-width: 100%;
+}
+
+.chip-danger {
+  color: var(--danger);
+}
+
+.page-url {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Suche in der Kopfzeile (Option "inHeader" des Such-Widgets) */
+.header-slot {
+  flex: 1 1 280px;
+  max-width: 640px;
+  margin-inline: auto;
+  align-self: stretch;
+  display: grid;
+}
+
+.header-slot:empty {
+  display: none;
+}
+
+.header-slot .search input {
+  height: 100%;
+  border-radius: 999px;
+  padding-inline: 20px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.checkbox {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--fg);
 }
 
 .topbar .icon-button {
@@ -317,9 +419,16 @@ button.secondary {
   padding: 6px;
 }
 
-[data-theme="terminal"] .topbar {
-  border: 1px solid var(--border);
+[data-theme="terminal"] .topbar,
+[data-theme="terminal"] .page-tabs,
+[data-theme="terminal"] .page-tabs a,
+[data-theme="terminal"] .header-slot .search input {
   border-radius: 2px;
+}
+
+[data-theme="terminal"] .topbar,
+[data-theme="terminal"] .page-tabs {
+  border: 1px solid var(--border);
 }
 
 fieldset {
@@ -991,6 +1100,7 @@ input[type="range"] {
 
 [data-theme="terminal"] .search::before {
   content: "$";
+  z-index: 1; /* über dem Feld, auch wenn es (in der Kopfzeile) eine eigene Ebene bildet */
   position: absolute;
   left: 14px;
   top: 50%;
@@ -1094,7 +1204,8 @@ input[type="range"] {
 [data-theme="dark"] .widget,
 [data-theme="dark"] .auth,
 [data-theme="dark"] .settings-group,
-[data-theme="dark"] .topbar {
+[data-theme="dark"] .topbar,
+[data-theme="dark"] .page-tabs {
   border: 1px solid var(--border);
 }
 

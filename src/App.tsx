@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import type { Page as PageInfo } from "../shared/widgets";
 import { AccountSettings } from "./AccountSettings";
-import { api, ApiError, type User } from "./api";
+import { api, ApiError, errorMessage, type User } from "./api";
 import { Appearance } from "./Appearance";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
 import { Icon } from "./icons";
 import { Page } from "./page/Page";
+import { PageBar, pageHref, PageTabs } from "./page/PageTabs";
 import { Snowfall } from "./Snowfall";
 import { applyTheme, backgroundUrl } from "./theme";
 
@@ -35,7 +37,8 @@ export function App() {
   }, [user?.theme]);
 
   const signedIn = (u: User) => {
-    history.replaceState(null, "", "/");
+    // ?page=… aus einem Lesezeichen bleibt nach dem Anmelden erhalten
+    if (link) history.replaceState(null, "", "/");
     setUser(u);
   };
 
@@ -49,6 +52,50 @@ export function App() {
 function HomePage(props: { user: User; onUserChange: (u: User) => void; onSignedOut: () => void }) {
   const { user } = props;
   const [view, setView] = useState<"page" | "edit" | "settings">("page");
+  const [pages, setPages] = useState<PageInfo[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [slug, setSlug] = useState(pageParam);
+  const [created, setCreated] = useState<string | null>(null);
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    api<{ pages: PageInfo[] }>("/pages")
+      .then((r) => setPages(r.pages))
+      .catch(() => setFailed(true));
+    const onPop = () => setSlug(pageParam());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  // Ohne ?page= oder bei unbekanntem Namen: erste Seite
+  const current = pages?.find((p) => p.slug === slug) ?? pages?.[0];
+
+  useEffect(() => {
+    if (!pages || !slug || pages.some((p) => p.slug === slug)) return;
+    history.replaceState(null, "", "/");
+    setSlug(null);
+  }, [pages, slug]);
+
+  useEffect(() => {
+    document.title = current && pages!.length > 1 ? `${current.name} · Home` : "Home";
+  }, [current?.name, pages?.length]);
+
+  function select(page: PageInfo, replace = false) {
+    if (page.id !== current?.id) setCreated(null);
+    history[replace ? "replaceState" : "pushState"](null, "", pageHref(page));
+    setSlug(page.slug);
+  }
+
+  async function addPage() {
+    try {
+      const { page } = await api<{ page: PageInfo }>("/pages", { name: "New page" });
+      setPages((ps) => [...ps!, page]);
+      select(page);
+      setCreated(page.id);
+    } catch (err) {
+      alert(errorMessage(err));
+    }
+  }
 
   return (
     <>
@@ -57,45 +104,86 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
       )}
       {user.theme === "winter" && <Snowfall />}
       <div className="page">
-        <header className="topbar">
-          <span className="muted">{user.email}</span>
-          {view !== "settings" && (
-            <button
-              className={view === "edit" ? "" : "secondary"}
-              onClick={() => setView(view === "edit" ? "page" : "edit")}
-            >
-              {view === "edit" ? "Done" : "Edit"}
-            </button>
+        <header className="header">
+          {current && view !== "settings" && (pages!.length > 1 || view === "edit") && (
+            <PageTabs
+              pages={pages!}
+              current={current}
+              editing={view === "edit"}
+              onSelect={(p) => select(p)}
+              onAdd={addPage}
+            />
           )}
-          <button
-            className="icon-button"
-            title={view === "settings" ? "Back to page" : "Settings"}
-            aria-label={view === "settings" ? "Back to page" : "Settings"}
-            onClick={() => setView(view === "settings" ? "page" : "settings")}
-          >
-            <Icon name={view === "settings" ? "close" : "settings"} />
-          </button>
-          <button
-            className="icon-button"
-            title="Sign out"
-            aria-label="Sign out"
-            onClick={async () => {
-              await api("/auth/logout", {});
-              props.onSignedOut();
-            }}
-          >
-            <Icon name="signOut" />
-          </button>
+          <div className="header-slot" ref={setHeaderSlot} />
+          <div className="topbar">
+            {view !== "settings" && (
+              <button
+                className={view === "edit" ? "" : "secondary"}
+                onClick={() => setView(view === "edit" ? "page" : "edit")}
+              >
+                {view === "edit" ? "Done" : "Edit"}
+              </button>
+            )}
+            <button
+              className="icon-button"
+              title={view === "settings" ? "Back to page" : "Settings"}
+              aria-label={view === "settings" ? "Back to page" : "Settings"}
+              onClick={() => setView(view === "settings" ? "page" : "settings")}
+            >
+              <Icon name={view === "settings" ? "close" : "settings"} />
+            </button>
+            <button
+              className="icon-button"
+              title="Sign out"
+              aria-label="Sign out"
+              onClick={async () => {
+                await api("/auth/logout", {});
+                props.onSignedOut();
+              }}
+            >
+              <Icon name="signOut" />
+            </button>
+          </div>
         </header>
         {view === "settings" ? (
           <div className="settings">
             <Appearance user={user} onChange={props.onUserChange} />
-            <AccountSettings onDeleted={props.onSignedOut} />
+            <AccountSettings email={user.email} onDeleted={props.onSignedOut} />
           </div>
+        ) : failed ? (
+          <p className="empty">Could not load your page. Please reload.</p>
         ) : (
-          <Page editing={view === "edit"} />
+          current && (
+            <>
+              {view === "edit" && (
+                <PageBar
+                  key={`bar-${current.id}`}
+                  pages={pages!}
+                  current={current}
+                  autoFocus={created === current.id}
+                  onChange={(ps, page) => {
+                    setPages(ps);
+                    // Gelöscht → Nachbarseite zeigen. Umbenannt → neuen Namen in die URL, aber nur,
+                    // wenn die Seite noch angezeigt wird (Umbenennen läuft beim Verlassen des Feldes).
+                    if (page.id !== current.id) select(page, true);
+                    else if (page.slug !== current.slug && pageParam() === current.slug) select(page, true);
+                  }}
+                />
+              )}
+              <Page
+                key={current.id}
+                pageId={current.id}
+                editing={view === "edit"}
+                headerSlot={headerSlot}
+              />
+            </>
+          )
         )}
       </div>
     </>
   );
+}
+
+function pageParam() {
+  return new URLSearchParams(location.search).get("page");
 }

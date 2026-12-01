@@ -13,6 +13,7 @@ import { bookmarks, widgets } from "../db/schema";
 import type { AppEnv, Db } from "../env";
 import { requireUser } from "../lib/session";
 import { json } from "../lib/validate";
+import { ownedPage } from "./pages";
 
 const httpUrl = z.url({ protocol: /^https?$/ }).max(2000);
 
@@ -20,7 +21,10 @@ const httpUrl = z.url({ protocol: /^https?$/ }).max(2000);
 const configSchemas: { [K in WidgetType]: z.ZodType } = {
   bookmarks: z.object({}),
   notes: z.object({ text: z.string().max(20_000) }),
-  search: z.object({ engine: z.enum(["google", "duckduckgo", "startpage"]) }),
+  search: z.object({
+    engine: z.enum(["google", "duckduckgo", "startpage"]),
+    inHeader: z.boolean().optional(),
+  }),
   weather: z.object({
     place: z.string().max(200).nullable(),
     latitude: z.number().min(-90).max(90).nullable(),
@@ -98,12 +102,14 @@ async function reorder(db: Db, table: typeof widgets | typeof bookmarks, ids: st
 export const widgetRoutes = new Hono<AppEnv>()
   .use(requireUser)
 
-  /** Alle Widgets des Benutzers inkl. Bookmarks, sortiert. */
+  /** Alle Widgets einer Seite (?page=<id>) inkl. Bookmarks, sortiert. */
   .get("/", async (c) => {
+    const page = await ownedPage(c.var.db, c.var.user.id, c.req.query("page") ?? "");
+    if (!page) return c.json({ error: "not_found" }, 404);
     const rows = await c.var.db
       .select()
       .from(widgets)
-      .where(eq(widgets.userId, c.var.user.id))
+      .where(eq(widgets.pageId, page.id))
       .orderBy(asc(widgets.position));
     const ids = rows.filter((w) => w.type === "bookmarks").map((w) => w.id);
     const items = ids.length
@@ -125,18 +131,21 @@ export const widgetRoutes = new Hono<AppEnv>()
     });
   })
 
-  .post("/", json(z.object({ type: z.enum(widgetTypes) })), async (c) => {
-    const { type } = c.req.valid("json");
+  .post("/", json(z.object({ type: z.enum(widgetTypes), pageId: z.string() })), async (c) => {
+    const { type, pageId } = c.req.valid("json");
+    const page = await ownedPage(c.var.db, c.var.user.id, pageId);
+    if (!page) return c.json({ error: "not_found" }, 404);
     const last = await c.var.db
       .select({ value: max(widgets.position) })
       .from(widgets)
-      .where(eq(widgets.userId, c.var.user.id))
+      .where(eq(widgets.pageId, page.id))
       .get();
     const [row] = await c.var.db
       .insert(widgets)
       .values({
         id: crypto.randomUUID(),
         userId: c.var.user.id,
+        pageId: page.id,
         type,
         title: widgetDefaults[type].title,
         position: (last?.value ?? -1) + 1,

@@ -25,13 +25,14 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 
 | ID | Anforderung | Prio |
 |----|-------------|------|
-| F-WID-01 | Eine Seite pro Benutzer. Alle Inhalte sind Widgets mit Titel. | M |
+| F-WID-01 | Alle Inhalte sind Widgets mit Titel auf einer Seite des Benutzers. | M |
 | F-WID-02 | In einem **Bearbeiten-Modus** können Widgets hinzugefügt, entfernt und per Drag & Drop verschoben werden. | M |
 | F-WID-03 | Inhalte von Widgets (Bookmarks, Notizen, Einstellungen) sind auf allen Geräten bearbeitbar; das Layout nur auf grossen Bildschirmen (nicht auf dem iPhone). | M |
 | F-WID-04 | Bookmark- und Notiz-Widgets passen ihre Höhe dem Inhalt an; Wetter und News haben die Grösse S / M / L. | M |
 | F-WID-05 | Responsive: Spaltenzahl nach Bildschirmbreite (iPhone 1 Spalte, grosser Bildschirm 4+), Reihenfolge bleibt erhalten. | M |
 | F-WID-06 | Jedes Widget hat eine konfigurierbare Farbe und Transparenz. | S |
-| F-WID-07 | Mehrere Seiten pro Benutzer. | Später |
+| F-WID-07 | Mehrere Seiten pro Benutzer (z. B. Work, Private, ein Projekt), als Tabs oben links umschaltbar. Im Bearbeiten-Modus anlegen, umbenennen, sortieren, löschen (mindestens eine bleibt). Widgets lassen sich nicht zwischen Seiten verschieben. | S |
+| F-WID-08 | Jede Seite hat eine eigene URL (`/?page=work`), damit ein Gerät sie als Lesezeichen oder Startseite öffnen kann. Ohne Parameter erscheint die erste Seite. Umbenennen ändert die URL. | S |
 
 ### 2.3 Bookmarks
 
@@ -71,6 +72,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 |----|-------------|------|
 | F-SRCH-01 | Suchfeld mit einer aktiven Suchmaschine, wählbar in der Konfiguration des Widgets (z. B. Google, DuckDuckGo, Startpage). | M |
 | F-SRCH-02 | Tastaturkürzel `/` setzt den Cursor ins Suchfeld. | S |
+| F-SRCH-03 | Option pro Such-Widget: auf grossen Bildschirmen (ab 3 Spalten) in der Kopfzeile zwischen Seiten-Tabs und Menü statt im Raster. Pro Seite höchstens eine; im Bearbeiten-Modus und auf kleineren Bildschirmen bleibt sie ein normales Widget. Die E-Mail-Adresse steht dafür in den Einstellungen statt in der Menüleiste. | S |
 
 ### 2.8 Darstellung
 

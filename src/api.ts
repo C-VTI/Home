@@ -43,6 +43,7 @@ const messages: Record<string, string> = {
   invalid_token: "This link is invalid or has expired. Please request a new one.",
   rate_limited: "Too many attempts. Please wait a while and try again.",
   too_large: "The image is too large.",
+  last_page: "You need at least one page.",
   unauthorized: "Please sign in again.",
 };
 
