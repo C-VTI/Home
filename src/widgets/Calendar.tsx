@@ -21,16 +21,18 @@ export function CalendarWidget({ widget }: { widget: WidgetOf<"calendar"> }) {
 
   const load = () => {
     if (!url) return;
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    api<{ events: CalendarEvent[] }>(
-      `/calendar?url=${encodeURIComponent(url)}&tz=${encodeURIComponent(tz)}`,
-    )
-      .then((r) => {
-        setEvents(r.events);
+    // ical.js erst laden, wenn ein Kalender-Widget auf der Seite ist.
+    Promise.all([api<{ ics: string }>(`/calendar?url=${encodeURIComponent(url)}`), import("../../shared/ics")])
+      .then(([r, ics]) => {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        setEvents(ics.upcomingEvents(r.ics, tz, new Date()));
         setFailed(false);
         setNow(Date.now());
       })
-      .catch(() => setFailed(true));
+      .catch((err) => {
+        console.warn("Calendar:", err);
+        setFailed(true);
+      });
   };
   useEffect(() => {
     setEvents(null);
