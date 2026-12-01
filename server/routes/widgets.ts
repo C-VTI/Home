@@ -31,6 +31,10 @@ const configSchemas: { [K in WidgetType]: z.ZodType } = {
     longitude: z.number().min(-180).max(180).nullable(),
   }),
   news: z.object({ feedUrl: httpUrl }),
+  calendar: z.object({
+    url: z.url({ protocol: /^(https?|webcal)$/ }).max(2000),
+    count: z.number().int().min(1).max(30),
+  }),
 };
 
 const widgetPatch = z.object({

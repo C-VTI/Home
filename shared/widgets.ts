@@ -1,6 +1,6 @@
 /** Typen für Widgets, gemeinsam für Frontend und API. */
 
-export const widgetTypes = ["bookmarks", "notes", "search", "weather", "news"] as const;
+export const widgetTypes = ["bookmarks", "notes", "search", "weather", "news", "calendar"] as const;
 export type WidgetType = (typeof widgetTypes)[number];
 
 export type SearchEngine = "google" | "duckduckgo" | "startpage";
@@ -13,6 +13,8 @@ export type WidgetConfig = {
   search: { engine: SearchEngine; inHeader?: boolean };
   weather: { place: string | null; latitude: number | null; longitude: number | null };
   news: { feedUrl: string };
+  /** url: ICS-Adresse (https:// oder webcal://), leer = noch nicht eingerichtet. count: Anzahl Termine. */
+  calendar: { url: string; count: number };
 };
 
 export const widgetDefaults: { [K in WidgetType]: { title: string; config: WidgetConfig[K] } } = {
@@ -21,6 +23,7 @@ export const widgetDefaults: { [K in WidgetType]: { title: string; config: Widge
   search: { title: "Search", config: { engine: "google" } },
   weather: { title: "Weather", config: { place: null, latitude: null, longitude: null } },
   news: { title: "News", config: { feedUrl: "https://www.srf.ch/news/bnf/rss/1646" } },
+  calendar: { title: "Calendar", config: { url: "", count: 5 } },
 };
 
 /** Nur diese Typen haben eine wählbare Grösse; die anderen passen sich dem Inhalt an. */
@@ -77,6 +80,20 @@ export type FeedItem = {
   date: string | null;
   summary: string;
   image: string | null;
+};
+
+/**
+ * Ein (Serien-)Termin aus einem Kalender. Zeitlich: start/end als ISO-Zeitpunkt.
+ * Ganztägig: start/end als "YYYY-MM-DD", end exklusiv (wie in iCalendar).
+ */
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  allDay: boolean;
+  location: string;
+  url: string | null;
 };
 
 /** Eine Seite des Benutzers. slug steht in der URL: /?page=<slug>. */

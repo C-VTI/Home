@@ -28,7 +28,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | F-WID-01 | Alle Inhalte sind Widgets mit Titel auf einer Seite des Benutzers. | M |
 | F-WID-02 | In einem **Bearbeiten-Modus** können Widgets hinzugefügt, entfernt und per Drag & Drop verschoben werden. | M |
 | F-WID-03 | Inhalte von Widgets (Bookmarks, Notizen, Einstellungen) sind auf allen Geräten bearbeitbar; das Layout nur auf grossen Bildschirmen (nicht auf dem iPhone). | M |
-| F-WID-04 | Bookmark- und Notiz-Widgets passen ihre Höhe dem Inhalt an; Wetter und News haben die Grösse S / M / L. | M |
+| F-WID-04 | Bookmark-, Notiz- und Kalender-Widgets passen ihre Höhe dem Inhalt an; Wetter und News haben die Grösse S / M / L. | M |
 | F-WID-05 | Responsive: Spaltenzahl nach Bildschirmbreite (iPhone 1 Spalte, grosser Bildschirm 4+), Reihenfolge bleibt erhalten. | M |
 | F-WID-06 | Jedes Widget hat eine konfigurierbare Farbe und Transparenz. | S |
 | F-WID-07 | Mehrere Seiten pro Benutzer (z. B. Work, Private, ein Projekt), als Tabs oben links umschaltbar. Im Bearbeiten-Modus anlegen, umbenennen, sortieren, löschen (mindestens eine bleibt). Widgets lassen sich nicht zwischen Seiten verschieben. | S |
@@ -65,6 +65,13 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 |----|-------------|------|
 | F-NEWS-01 | Ein RSS/Atom-Feed pro News-Widget mit konfigurierbarer URL, serverseitig abgerufen und 15 Minuten zwischengespeichert. Erster Feed: SRF News `https://www.srf.ch/news/bnf/rss/1646`. | M |
 | F-NEWS-02 | Liste mit Titel und Zeit; neuester Artikel mit Bild und Anriss (je nach Grösse); Blättern. | S |
+
+### 2.6a Kalender
+
+| ID | Anforderung | Prio |
+|----|-------------|------|
+| F-CAL-01 | Ein Kalender pro Kalender-Widget über eine ICS-URL (`https://` oder `webcal://`), serverseitig abgerufen und 15 Minuten zwischengespeichert. Serientermine inkl. Ausnahmen, ganztägige Termine und Zeitzonen werden berücksichtigt; abgesagte Termine nicht angezeigt. | M |
+| F-CAL-02 | Die nächsten x Termine (wählbar), nach Tagen gruppiert (Today, Tomorrow, Wochentag) mit Start-/Endzeit und Ort (Link zu Google Maps bzw. Video-Link). Laufende Termine hervorgehoben, bald beginnende mit „in x min“. | S |
 
 ### 2.7 Suche
 

@@ -14,6 +14,7 @@ import { createPortal } from "react-dom";
 import type { Bookmark, Widget, WidgetPatch, WidgetType } from "../../shared/widgets";
 import { api } from "../api";
 import { BookmarksWidget } from "../widgets/Bookmarks";
+import { CalendarWidget } from "../widgets/Calendar";
 import { NewsWidget } from "../widgets/News";
 import { NotesWidget } from "../widgets/Notes";
 import { SearchWidget } from "../widgets/Search";
@@ -32,6 +33,7 @@ const addable: { type: WidgetType; label: string }[] = [
   { type: "search", label: "Search" },
   { type: "weather", label: "Weather" },
   { type: "news", label: "News" },
+  { type: "calendar", label: "Calendar" },
 ];
 
 /** Zuletzt geladene Widgets pro Seite: Beim Zurückwechseln erscheint die Seite sofort. */
@@ -233,6 +235,8 @@ function renderWidget(w: Widget, editing: boolean, canDrag: boolean, actions: Wi
       return <WeatherWidget widget={w} />;
     case "news":
       return <NewsWidget widget={w} />;
+    case "calendar":
+      return <CalendarWidget widget={w} />;
   }
 }
 

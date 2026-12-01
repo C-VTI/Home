@@ -869,6 +869,130 @@ input[type="range"] {
   font-size: 18px;
 }
 
+/* Kalender */
+.calendar {
+  display: grid;
+  gap: 12px;
+}
+
+.cal-day-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cal-day-label .muted {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cal-day ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.cal-event {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* Laufender Termin: dezent hinterlegt, mit Akzent-Balken */
+.cal-event.now {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.cal-time {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-time strong {
+  font-weight: 600;
+}
+
+.cal-time .muted {
+  font-size: 12px;
+}
+
+.cal-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.cal-title > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cal-title a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.cal-title a:hover {
+  text-decoration: underline;
+}
+
+.cal-badge {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.cal-badge.soon {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.cal-location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.cal-location svg {
+  flex-shrink: 0;
+}
+
+.cal-location span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-location:hover span {
+  text-decoration: underline;
+}
+
 /* Drag & Drop */
 .drag-slot {
   position: relative; /* für Deko wie Eiszapfen im Winter-Theme */

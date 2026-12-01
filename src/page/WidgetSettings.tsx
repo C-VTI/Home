@@ -177,6 +177,40 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
         </label>
       )}
 
+      {widget.type === "calendar" && (
+        <>
+          <label>
+            Calendar URL (ICS or webcal)
+            <input
+              type="text"
+              inputMode="url"
+              required
+              placeholder="webcal://…  or  https://…/basic.ics"
+              pattern="(https?|webcal)://.+"
+              value={(config as WidgetConfig["calendar"]).url}
+              onChange={(e) => setConfig({ ...(config as WidgetConfig["calendar"]), url: e.target.value.trim() })}
+            />
+          </label>
+          <p className="hint">
+            Google Calendar: Settings → your calendar → “Secret address in iCal format”. iCloud: share
+            the calendar as a public calendar and copy the link.
+          </p>
+          <label>
+            Number of events
+            <select
+              value={(config as WidgetConfig["calendar"]).count}
+              onChange={(e) => setConfig({ ...(config as WidgetConfig["calendar"]), count: Number(e.target.value) })}
+            >
+              {[3, 5, 8, 10, 15, 20, 30].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
+
       {widget.type === "weather" && (
         <PlaceSearch
           current={(config as WidgetConfig["weather"]).place}
