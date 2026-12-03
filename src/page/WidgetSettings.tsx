@@ -197,19 +197,11 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
             Google Calendar: Settings → your calendar → “Secret address in iCal format”. iCloud: share
             the calendar as a public calendar and copy the link.
           </p>
-          <label>
-            Number of events
-            <select
-              value={(config as WidgetConfig["calendar"]).count}
-              onChange={(e) => setConfig({ ...(config as WidgetConfig["calendar"]), count: Number(e.target.value) })}
-            >
-              {[3, 5, 8, 10, 15, 20, 30].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CountSelect
+            label="Number of events"
+            value={(config as WidgetConfig["calendar"]).count}
+            onChange={(count) => setConfig({ ...(config as WidgetConfig["calendar"]), count })}
+          />
         </>
       )}
 
@@ -257,19 +249,27 @@ function TasksSettings(props: {
         />
         <p className="hint">Shows open tasks with any of these tags. New tasks added here get them.</p>
       </div>
-      <label>
-        Number of tasks
-        <select
-          value={config.count}
-          onChange={(e) => props.onChange({ ...config, count: Number(e.target.value) })}
-        >
-          {[3, 5, 8, 10, 15, 20, 30].map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
+      <CountSelect
+        label="Number of tasks"
+        value={config.count}
+        onChange={(count) => props.onChange({ ...config, count })}
+      />
     </>
+  );
+}
+
+/** Anzahl angezeigter Einträge (Kalender, Tasks). */
+function CountSelect(props: { label: string; value: number; onChange: (n: number) => void }) {
+  return (
+    <label>
+      {props.label}
+      <select value={props.value} onChange={(e) => props.onChange(Number(e.target.value))}>
+        {[3, 5, 8, 10, 15, 20, 30].map((n) => (
+          <option key={n} value={n}>
+            {n}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

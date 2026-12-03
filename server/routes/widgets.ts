@@ -11,6 +11,7 @@ import {
 } from "../../shared/widgets";
 import { bookmarks, widgets } from "../db/schema";
 import type { AppEnv, Db } from "../env";
+import { runBatch } from "../lib/batch";
 import { requireUser } from "../lib/session";
 import { json } from "../lib/validate";
 import { ownedPage } from "./pages";
@@ -104,7 +105,7 @@ async function reorder(db: Db, table: typeof widgets | typeof bookmarks, ids: st
   const updates = ids
     .filter((id) => allowed.has(id))
     .map((id, position) => db.update(table).set({ position }).where(eq(table.id, id)));
-  if (updates.length) await db.batch(updates as [(typeof updates)[0], ...typeof updates]);
+  await runBatch(db, updates);
 }
 
 export const widgetRoutes = new Hono<AppEnv>()

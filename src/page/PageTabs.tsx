@@ -1,6 +1,7 @@
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Page } from "../../shared/widgets";
 import { api, errorMessage } from "../api";
+import { onPlainClick } from "../todo/TaskBits";
 
 /** Link auf eine Seite; die erste Seite ist auch ohne Parameter erreichbar. */
 export const pageHref = (page: Page) => `/?page=${encodeURIComponent(page.slug)}`;
@@ -27,11 +28,6 @@ export function PageTabs(props: {
     currentRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [props.current.id, props.todo]);
 
-  const open = (action: () => void) => (e: MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    action();
-  };
   const isCurrent = (p: Page) => !props.todo && p.id === props.current.id;
 
   return (
@@ -42,7 +38,7 @@ export function PageTabs(props: {
           href={pageHref(p)}
           ref={isCurrent(p) ? currentRef : undefined}
           aria-current={isCurrent(p) ? "page" : undefined}
-          onClick={open(() => props.onSelect(p))}
+          onClick={onPlainClick(() => props.onSelect(p))}
         >
           {p.name}
         </a>
@@ -57,7 +53,7 @@ export function PageTabs(props: {
         className="todo-tab"
         ref={props.todo ? currentRef : undefined}
         aria-current={props.todo ? "page" : undefined}
-        onClick={open(props.onTodo)}
+        onClick={onPlainClick(props.onTodo)}
       >
         ToDo
       </a>

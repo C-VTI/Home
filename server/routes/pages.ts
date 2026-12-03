@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type Page, slugify } from "../../shared/widgets";
 import { pages } from "../db/schema";
 import type { AppEnv, Db } from "../env";
+import { runBatch } from "../lib/batch";
 import { requireUser } from "../lib/session";
 import { json } from "../lib/validate";
 
@@ -81,7 +82,7 @@ export const pageRoutes = new Hono<AppEnv>()
       .valid("json")
       .ids.filter((id) => own.has(id))
       .map((id, position) => c.var.db.update(pages).set({ position }).where(eq(pages.id, id)));
-    if (updates.length) await c.var.db.batch(updates as [(typeof updates)[0], ...typeof updates]);
+    await runBatch(c.var.db, updates);
     return c.body(null, 204);
   })
 

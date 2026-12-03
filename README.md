@@ -35,7 +35,7 @@ public/              Favicon und App-Icons
 functions/api/       Einstieg für Cloudflare Pages Functions → server/app.ts
 server/app.ts        API (Hono), alle Routen unter /api
 server/routes/       auth, pages, widgets, tasks, settings (Theme, Hintergrund), feed (RSS/Atom), calendar (ICS), favicon, icons
-server/lib/          Passwort-Hashing, Sitzungen, E-Mail, Rate-Limiting
+server/lib/          Passwort-Hashing, Sitzungen, E-Mail, Rate-Limiting, Batch-Updates
 server/db/schema.ts  Datenmodell (Drizzle) – Tabellen sind dort kommentiert
 shared/              Typen für Frontend und API (z. B. Widget-Einstellungen, Tasks und Tag-Regeln), ICS-Auswertung und -Filter
 migrations/          SQL-Migrationen, erzeugt aus dem Schema

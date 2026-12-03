@@ -4,10 +4,11 @@ import { z } from "zod";
 import { allTags, DONE_KEEP_MS, normalizeTags, sameTag, type Task, TAG_MAX } from "../../shared/tasks";
 import { tasks } from "../db/schema";
 import type { AppEnv, Db } from "../env";
+import { runBatch } from "../lib/batch";
 import { requireUser } from "../lib/session";
 import { json } from "../lib/validate";
 
-const tag = z.string().trim().min(1).max(TAG_MAX * 2);
+const tag = z.string().trim().min(1).max(TAG_MAX);
 
 const taskInput = z.object({
   title: z.string().trim().min(1).max(300),
@@ -74,7 +75,7 @@ async function rewriteTags(db: Db, userId: string, change: (tags: string[]) => s
     if (JSON.stringify(next) === JSON.stringify(row.tags)) return [];
     return [db.update(tasks).set({ tags: next, updatedAt: new Date() }).where(eq(tasks.id, row.id))];
   });
-  if (updates.length) await db.batch(updates as [(typeof updates)[0], ...typeof updates]);
+  await runBatch(db, updates);
 }
 
 export const taskRoutes = new Hono<AppEnv>()
@@ -129,7 +130,7 @@ export const taskRoutes = new Hono<AppEnv>()
       .valid("json")
       .ids.filter((id) => own.has(id))
       .map((id, position) => c.var.db.update(tasks).set({ position }).where(eq(tasks.id, id)));
-    if (updates.length) await c.var.db.batch(updates as [(typeof updates)[0], ...typeof updates]);
+    await runBatch(c.var.db, updates);
     return c.body(null, 204);
   })
 

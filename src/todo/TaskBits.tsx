@@ -8,12 +8,17 @@ export function navigate(href: string) {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-/** Für echte Links (neuer Tab mit Cmd/Ctrl bleibt möglich): normaler Klick navigiert in der App. */
-export const inAppLink = (href: string) => (e: MouseEvent) => {
+/**
+ * Für echte Links: Ein normaler Klick führt `action` aus, ohne neu zu laden;
+ * Cmd/Ctrl/Shift-Klick und Mittelklick öffnen wie gewohnt einen neuen Tab.
+ */
+export const onPlainClick = (action: () => void) => (e: MouseEvent) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   e.preventDefault();
-  navigate(href);
+  action();
 };
+
+export const inAppLink = (href: string) => onPlainClick(() => navigate(href));
 
 /** Link auf die ToDo-Ansicht, optional gefiltert bzw. mit einem aufgeklappten Task. */
 export function todoHref(opts: { tags?: string[]; task?: string } = {}) {
@@ -76,10 +81,8 @@ export function TagInput(props: {
   onChange: (tags: string[]) => void;
   suggestions: string[];
   placeholder?: string;
-  /** false = nur bestehende Tags wählbar */
-  allowCreate?: boolean;
 }) {
-  const { value, suggestions, allowCreate = true } = props;
+  const { value, suggestions } = props;
   const [text, setText] = useState("");
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
@@ -89,8 +92,7 @@ export function TagInput(props: {
     .filter((s) => !value.some((v) => sameTag(v, s)))
     .filter((s) => s.toLocaleLowerCase().includes(typed.toLocaleLowerCase()))
     .slice(0, 12);
-  const canCreate =
-    allowCreate && typed !== "" && ![...suggestions, ...value].some((s) => sameTag(s, typed));
+  const canCreate = typed !== "" && ![...suggestions, ...value].some((s) => sameTag(s, typed));
   const options = [...matches.map((tag) => ({ tag, create: false })), ...(canCreate ? [{ tag: typed, create: true }] : [])];
 
   function add(tag: string) {
@@ -103,8 +105,8 @@ export function TagInput(props: {
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter" || e.key === ",") {
       e.preventDefault();
-      const option = options[active] ?? (typed && allowCreate ? { tag: typed } : undefined);
-      if (option) add(option.tag);
+      const tag = options[active]?.tag ?? typed;
+      if (tag) add(tag);
     } else if (e.key === "Backspace" && text === "" && value.length) {
       props.onChange(value.slice(0, -1));
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -145,7 +147,7 @@ export function TagInput(props: {
           onBlur={() => {
             setFocused(false);
             // Getippter, nicht übernommener Text wird beim Verlassen zum Tag
-            if (typed && (allowCreate || suggestions.some((s) => sameTag(s, typed)))) add(typed);
+            if (typed) add(typed);
           }}
           onKeyDown={onKeyDown}
         />
