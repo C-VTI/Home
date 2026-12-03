@@ -11,6 +11,7 @@ import { feedRoutes } from "./routes/feed";
 import { iconRoutes } from "./routes/icons";
 import { pageRoutes } from "./routes/pages";
 import { settingsRoutes } from "./routes/settings";
+import { taskRoutes } from "./routes/tasks";
 import { widgetRoutes } from "./routes/widgets";
 
 export const app = new Hono<AppEnv>().basePath("/api");
@@ -28,6 +29,7 @@ app.get("/health", async (c) => {
 app.route("/auth", auth);
 app.route("/pages", pageRoutes);
 app.route("/widgets", widgetRoutes);
+app.route("/tasks", taskRoutes);
 app.route("/feed", feedRoutes);
 app.route("/calendar", calendarRoutes);
 app.route("/favicon", faviconRoutes);

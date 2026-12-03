@@ -8,6 +8,8 @@ import {
   type WidgetConfig,
 } from "../../shared/widgets";
 import { errorMessage } from "../api";
+import { knownTags, useTasks } from "../todo/store";
+import { TagInput } from "../todo/TaskBits";
 import { PlaceSearch } from "../widgets/Weather";
 import type { WidgetActions } from "./Page";
 
@@ -211,6 +213,13 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
         </>
       )}
 
+      {widget.type === "tasks" && (
+        <TasksSettings
+          config={config as WidgetConfig["tasks"]}
+          onChange={(c) => setConfig(c)}
+        />
+      )}
+
       {widget.type === "weather" && (
         <PlaceSearch
           current={(config as WidgetConfig["weather"]).place}
@@ -226,5 +235,41 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
         </button>
       </div>
     </form>
+  );
+}
+
+/** Tasks-Widget: welche Tags (leer = alle offenen Tasks) und wie viele (F-TODO-09). */
+function TasksSettings(props: {
+  config: WidgetConfig["tasks"];
+  onChange: (config: WidgetConfig["tasks"]) => void;
+}) {
+  const { config } = props;
+  useTasks(); // lädt die Tasks, damit die bestehenden Tags vorgeschlagen werden
+  return (
+    <>
+      <div className="field">
+        <span className="field-label">Tags</span>
+        <TagInput
+          value={config.tags}
+          suggestions={knownTags()}
+          placeholder="All tasks – or choose tags…"
+          onChange={(tags) => props.onChange({ ...config, tags })}
+        />
+        <p className="hint">Shows open tasks with any of these tags. New tasks added here get them.</p>
+      </div>
+      <label>
+        Number of tasks
+        <select
+          value={config.count}
+          onChange={(e) => props.onChange({ ...config, count: Number(e.target.value) })}
+        >
+          {[3, 5, 8, 10, 15, 20, 30].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
   );
 }

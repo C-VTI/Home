@@ -18,6 +18,7 @@ import { CalendarWidget } from "../widgets/Calendar";
 import { NewsWidget } from "../widgets/News";
 import { NotesWidget } from "../widgets/Notes";
 import { SearchWidget } from "../widgets/Search";
+import { TasksWidget } from "../widgets/Tasks";
 import { WeatherWidget } from "../widgets/Weather";
 import { WidgetFrame } from "./WidgetFrame";
 
@@ -34,6 +35,7 @@ const addable: { type: WidgetType; label: string }[] = [
   { type: "weather", label: "Weather" },
   { type: "news", label: "News" },
   { type: "calendar", label: "Calendar" },
+  { type: "tasks", label: "Tasks" },
 ];
 
 /** Zuletzt geladene Widgets pro Seite: Beim Zurückwechseln erscheint die Seite sofort. */
@@ -104,7 +106,8 @@ export function Page(props: {
   async function add(type: WidgetType) {
     const { widget } = await api<{ widget: Widget }>("/widgets", { type, pageId });
     setWidgets((ws) => [...ws!, widget]);
-    if (type !== "bookmarks" && type !== "notes") setSettingsFor(widget.id);
+    // Bookmarks, Notizen und Tasks funktionieren ohne Einstellungen
+    if (type === "search" || type === "weather" || type === "news" || type === "calendar") setSettingsFor(widget.id);
   }
 
   if (failed) return <p className="empty">Could not load your page. Please reload.</p>;
@@ -237,6 +240,8 @@ function renderWidget(w: Widget, editing: boolean, canDrag: boolean, actions: Wi
       return <NewsWidget widget={w} />;
     case "calendar":
       return <CalendarWidget widget={w} />;
+    case "tasks":
+      return <TasksWidget widget={w} editing={editing} />;
   }
 }
 

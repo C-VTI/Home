@@ -18,7 +18,7 @@ const tips: [syntax: string, result: string][] = [
 ];
 
 /** "Markdown supported" – Klick öffnet ein Popup mit den wichtigsten Befehlen. */
-function MarkdownHelp() {
+export function MarkdownHelp() {
   const [open, setOpen] = useState(false);
   return (
     <div className="md-help">

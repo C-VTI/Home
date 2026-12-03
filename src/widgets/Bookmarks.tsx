@@ -214,7 +214,7 @@ function BookmarkIcon({ bookmark }: { bookmark: Pick<Bookmark, "url" | "title" |
 }
 
 /** Favicon über die eigene API; wenn keins gefunden wird, der Anfangsbuchstabe (F-BM-04). */
-function Favicon({ url, title }: { url: string; title: string }) {
+export function Favicon({ url, title }: { url: string; title: string }) {
   const [failed, setFailed] = useState(false);
   const host = hostOf(url);
   if (failed || !host) return <span className="favicon letter">{title.charAt(0).toUpperCase()}</span>;
@@ -229,7 +229,7 @@ function Favicon({ url, title }: { url: string; title: string }) {
   );
 }
 
-const fullUrlOf = (url: string) =>
+export const fullUrlOf = (url: string) =>
   /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
 
 function hostOf(url: string) {

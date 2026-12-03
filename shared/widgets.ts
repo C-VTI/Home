@@ -1,6 +1,6 @@
 /** Typen für Widgets, gemeinsam für Frontend und API. */
 
-export const widgetTypes = ["bookmarks", "notes", "search", "weather", "news", "calendar"] as const;
+export const widgetTypes = ["bookmarks", "notes", "search", "weather", "news", "calendar", "tasks"] as const;
 export type WidgetType = (typeof widgetTypes)[number];
 
 export type SearchEngine = "google" | "duckduckgo" | "startpage";
@@ -15,6 +15,8 @@ export type WidgetConfig = {
   news: { feedUrl: string };
   /** url: ICS-Adresse (https:// oder webcal://), leer = noch nicht eingerichtet. count: Anzahl Termine. */
   calendar: { url: string; count: number };
+  /** tags: nur Tasks mit einem dieser Tags ("oder"), leer = alle offenen. count: Anzahl Tasks. */
+  tasks: { tags: string[]; count: number };
 };
 
 export const widgetDefaults: { [K in WidgetType]: { title: string; config: WidgetConfig[K] } } = {
@@ -24,6 +26,7 @@ export const widgetDefaults: { [K in WidgetType]: { title: string; config: Widge
   weather: { title: "Weather", config: { place: null, latitude: null, longitude: null } },
   news: { title: "News", config: { feedUrl: "https://www.srf.ch/news/bnf/rss/1646" } },
   calendar: { title: "Calendar", config: { url: "", count: 5 } },
+  tasks: { title: "Tasks", config: { tags: [], count: 8 } },
 };
 
 /** Nur diese Typen haben eine wählbare Grösse; die anderen passen sich dem Inhalt an. */

@@ -6,9 +6,10 @@ import { Appearance } from "./Appearance";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
 import { Icon } from "./icons";
 import { Page } from "./page/Page";
-import { PageBar, pageHref, PageTabs } from "./page/PageTabs";
+import { PageBar, pageHref, PageTabs, todoTabHref } from "./page/PageTabs";
 import { Snowfall } from "./Snowfall";
 import { applyTheme, backgroundUrl } from "./theme";
+import { TodoView } from "./todo/TodoView";
 
 /** Links aus E-Mails: /verify?token=… und /reset?token=… */
 function emailLink() {
@@ -55,6 +56,8 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
   const [pages, setPages] = useState<PageInfo[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [slug, setSlug] = useState(pageParam);
+  // ToDo-Ansicht statt einer Seite (/?view=todo)
+  const [todo, setTodo] = useState(todoParam);
   const [created, setCreated] = useState<string | null>(null);
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
 
@@ -62,7 +65,12 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
     api<{ pages: PageInfo[] }>("/pages")
       .then((r) => setPages(r.pages))
       .catch(() => setFailed(true));
-    const onPop = () => setSlug(pageParam());
+    const onPop = () => {
+      setSlug(pageParam());
+      setTodo(todoParam());
+      // z. B. Klick auf einen Task im Widget: ToDo hat keinen Bearbeiten-Modus
+      if (todoParam()) setView((v) => (v === "edit" ? "page" : v));
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -77,13 +85,24 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
   }, [pages, slug]);
 
   useEffect(() => {
-    document.title = current && pages!.length > 1 ? `${current.name} · Home` : "Home";
-  }, [current?.name, pages?.length]);
+    document.title = todo
+      ? "ToDo · Home"
+      : current && pages!.length > 1
+        ? `${current.name} · Home`
+        : "Home";
+  }, [todo, current?.name, pages?.length]);
 
   function select(page: PageInfo, replace = false) {
     if (page.id !== current?.id) setCreated(null);
     history[replace ? "replaceState" : "pushState"](null, "", pageHref(page));
     setSlug(page.slug);
+    setTodo(false);
+  }
+
+  function openTodo() {
+    history.pushState(null, "", todoTabHref);
+    setTodo(true);
+    if (view === "edit") setView("page");
   }
 
   async function addPage() {
@@ -105,18 +124,20 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
       {user.theme === "winter" && <Snowfall />}
       <div className="page">
         <header className="header">
-          {current && view !== "settings" && (pages!.length > 1 || view === "edit") && (
+          {current && view !== "settings" && (
             <PageTabs
               pages={pages!}
               current={current}
+              todo={todo}
               editing={view === "edit"}
               onSelect={(p) => select(p)}
+              onTodo={openTodo}
               onAdd={addPage}
             />
           )}
           <div className="header-slot" ref={setHeaderSlot} />
           <div className="topbar">
-            {view !== "settings" && (
+            {view !== "settings" && !todo && (
               <button
                 className={view === "edit" ? "" : "secondary"}
                 onClick={() => setView(view === "edit" ? "page" : "edit")}
@@ -150,6 +171,8 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
             <Appearance user={user} onChange={props.onUserChange} />
             <AccountSettings email={user.email} onDeleted={props.onSignedOut} />
           </div>
+        ) : todo ? (
+          <TodoView />
         ) : failed ? (
           <p className="empty">Could not load your page. Please reload.</p>
         ) : (
@@ -186,4 +209,8 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
 
 function pageParam() {
   return new URLSearchParams(location.search).get("page");
+}
+
+function todoParam() {
+  return new URLSearchParams(location.search).get("view") === "todo";
 }

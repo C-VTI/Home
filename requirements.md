@@ -6,7 +6,7 @@ Priorität: **M** = Muss · **S** = Soll · **Später** = nicht in der ersten Ve
 
 ## 1. Ziel
 
-Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben persönlichen Inhalte zeigt: Bookmarks, Notizen, Wetter, News, Kalender und eine Suche – frei angeordnet als Widgets. Mehrere Benutzer registrieren und verwalten sich selbst.
+Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben persönlichen Inhalte zeigt: Bookmarks, Notizen, Wetter, News, Kalender, eine Suche und Aufgaben (ToDo) – frei angeordnet als Widgets. Mehrere Benutzer registrieren und verwalten sich selbst.
 
 ## 2. Funktionale Anforderungen
 
@@ -73,6 +73,20 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | F-CAL-01 | Ein Kalender pro Kalender-Widget über eine ICS-URL (`https://` oder `webcal://`), serverseitig abgerufen (ohne vergangene Termine) und 15 Minuten zwischengespeichert, im Browser ausgewertet (siehe E-07). Serientermine inkl. Ausnahmen, ganztägige Termine und Zeitzonen werden berücksichtigt; abgesagte Termine nicht angezeigt. | M |
 | F-CAL-02 | Die nächsten x Termine (wählbar), nach Tagen gruppiert (Today, Tomorrow, Wochentag) mit Start-/Endzeit und Ort (Link zu Google Maps bzw. Video-Link). Laufende Termine hervorgehoben, bald beginnende mit „in x min“. | S |
 
+### 2.6b ToDo
+
+| ID | Anforderung | Prio |
+|----|-------------|------|
+| F-TODO-01 | Eigene Ansicht „ToDo“ als fester Tab hinter den Seiten, mit eigener URL (`/?view=todo`, gefiltert z. B. `/?view=todo&tag=Work`). Die Tasks gehören dem Benutzer, nicht einer Seite. | M |
+| F-TODO-02 | Ein Task hat einen Titel und optional: Schritte (Checkliste), Notizen (Markdown wie F-NOTE-02), eine URL, ein Fälligkeitsdatum (ohne Uhrzeit) und Tags. Status: offen oder erledigt. | M |
+| F-TODO-03 | Schnell erfassen: Eingabefeld über der Liste, Enter legt den Task an. In einer gefilterten Ansicht bzw. im Widget bekommt er die aktiven Tags, damit er sichtbar bleibt. | M |
+| F-TODO-04 | Bearbeiten direkt in der Liste: Ein Klick klappt den Task auf (Titel, Datum, URL, Tags, Schritte, Notizen); Änderungen werden sofort gespeichert. | M |
+| F-TODO-05 | Reihenfolge: neue Tasks oben, ältere darunter; per Drag & Drop änderbar. Es gibt eine Reihenfolge für alle Tasks – in einer gefilterten Ansicht landet ein verschobener Task relativ zu den sichtbaren. | M |
+| F-TODO-06 | Erledigte Tasks stehen in einem eigenen Abschnitt unter der Liste und werden 3 Tage nach dem Abhaken gelöscht. Wieder öffnen setzt sie an ihre alte Stelle. Erledigte Schritte schliessen den Task nicht automatisch ab; angezeigt wird der Fortschritt (z. B. 2/5). | M |
+| F-TODO-07 | Überfällige Tasks sind rot, heute fällige hervorgehoben. „Heute“ gilt in der Zeitzone des Browsers. | M |
+| F-TODO-08 | Tags: beliebig viele pro Task, aus bestehenden wählen oder neu anlegen; Gross-/Kleinschreibung zählt nicht („work“ wird zu „Work“). Neben der Liste (auf dem iPhone darüber) stehen alle Tags mit der Zahl offener Tasks, dazu „All“ und „No tag“. Gewählte Tags filtern die Liste; mehrere gewählte gelten als *oder*. Tags lassen sich umbenennen (auch zusammenführen) und löschen – für alle Tasks. | M |
+| F-TODO-09 | Widget „Tasks“ für die normalen Seiten: offene Tasks mit wählbaren Tags (*oder*, leer = alle) und maximaler Anzahl. Überfällige und heutige zuoberst (nach Datum), danach die übrigen in der eigenen Reihenfolge, auch solche ohne Datum. Abhaken und schnell erfassen im Widget; ein Klick auf den Titel öffnet den Task in der ToDo-Ansicht. | M |
+
 ### 2.7 Suche
 
 | ID | Anforderung | Prio |
@@ -114,7 +128,7 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 - Admin-Rolle, 2FA, Passkeys
 - Anpassen einer fertigen Open-Source-Startseite (Homarr, Dashy, …) – es wird selbst gebaut
 
-**Vorerst nicht (eventuell später):** Tooltip/Beschreibung bei Bookmarks, Import von Bookmarks, Bookmarks zwischen Widgets verschieben, weitere Widgets (Uhr, To-do, …), Suchvorschläge und Bookmark-Suche im Suchfeld, Installation als Web-App (PWA) und Offline-Anzeige, mehrere Hintergrundbilder.
+**Vorerst nicht (eventuell später):** Tooltip/Beschreibung bei Bookmarks, Import von Bookmarks, Bookmarks zwischen Widgets verschieben, weitere Widgets (Uhr, …), bei Tasks: Wiederholungen, Erinnerungen, Prioritäten, Tag-Farben, Tasks im Kalender oder in der Suche, Suchvorschläge und Bookmark-Suche im Suchfeld, Installation als Web-App (PWA) und Offline-Anzeige, mehrere Hintergrundbilder.
 
 ## 5. Technische Entscheidungen
 
@@ -127,6 +141,7 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 | E-05 | E-Mail-Versand | [Resend](https://resend.com), Absender `noreply@vti.earth`. DNS-Einträge bei Hosttech (Subdomain `send`, `resend._domainkey`) – berühren die Office-365-Einträge nicht. API-Key als Pages-Secret. | Gratis-Bereich reicht, einfache Integration. |
 | E-06 | Icons | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (Logos, Apache-2.0) und [Lucide](https://lucide.dev) (Symbole, ISC). Über die eigene API geladen und im Cloudflare-Cache gehalten. Keine automatischen Vorschläge, kein eigener Upload. | Logos für Geräte/Apps plus allgemeine Symbole für alles ohne Logo; Lucide-Symbole übernehmen die Theme-Farbe. |
 | E-07 | Kalender | ICS-Dateien holt die API ab, entfernt vergangene Termine mit einem Textfilter und speichert sie 15 Minuten in D1. Serientermine rechnet der Browser mit ical.js aus. | Grosse Outlook-Kalender (~1 MB, über 100 Serien) brauchen dafür 60–120 ms CPU; Pages Functions im Gratis-Plan erlauben 10 ms. Der Abruf bleibt auf dem Server (CORS, Cache). |
+| E-08 | ToDo | Eine Tabelle `tasks` pro Benutzer; Tags und Schritte als JSON-Spalten am Task (keine eigenen Tabellen). Der Browser lädt alle Tasks auf einmal und filtert selbst. Erledigte Tasks löscht die API beim Laden der Liste, wenn sie älter als 3 Tage sind – ohne Cron-Job. | Bei einer persönlichen Liste (einige hundert Tasks) einfach und schnell; Tag-Statistik und Filter brauchen keine Abfragen. |
 
 ## 6. Offene Fragen
 

@@ -5,27 +5,34 @@ import { api, errorMessage } from "../api";
 /** Link auf eine Seite; die erste Seite ist auch ohne Parameter erreichbar. */
 export const pageHref = (page: Page) => `/?page=${encodeURIComponent(page.slug)}`;
 
+/** Die ToDo-Ansicht (F-TODO-01) – keine Seite, aber ein fester Tab hinter den Seiten. */
+export const todoTabHref = "/?view=todo";
+
 /**
- * Seiten als Tabs oben links. Echte Links, damit man sie in einem neuen Tab öffnen
+ * Seiten als Tabs oben links, dahinter der feste Tab "ToDo". Echte Links, damit man sie in einem neuen Tab öffnen
  * oder als Lesezeichen ablegen kann; ein normaler Klick wechselt ohne Neuladen.
  */
 export function PageTabs(props: {
   pages: Page[];
   current: Page;
+  /** ToDo-Ansicht offen: dann ist keine Seite markiert. */
+  todo: boolean;
   editing: boolean;
   onSelect: (page: Page) => void;
+  onTodo: () => void;
   onAdd: () => void;
 }) {
   const currentRef = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [props.current.id]);
+  }, [props.current.id, props.todo]);
 
-  const open = (page: Page) => (e: MouseEvent) => {
+  const open = (action: () => void) => (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    props.onSelect(page);
+    action();
   };
+  const isCurrent = (p: Page) => !props.todo && p.id === props.current.id;
 
   return (
     <nav className="page-tabs" aria-label="Pages">
@@ -33,9 +40,9 @@ export function PageTabs(props: {
         <a
           key={p.id}
           href={pageHref(p)}
-          ref={p.id === props.current.id ? currentRef : undefined}
-          aria-current={p.id === props.current.id ? "page" : undefined}
-          onClick={open(p)}
+          ref={isCurrent(p) ? currentRef : undefined}
+          aria-current={isCurrent(p) ? "page" : undefined}
+          onClick={open(() => props.onSelect(p))}
         >
           {p.name}
         </a>
@@ -45,6 +52,15 @@ export function PageTabs(props: {
           +
         </button>
       )}
+      <a
+        href={todoTabHref}
+        className="todo-tab"
+        ref={props.todo ? currentRef : undefined}
+        aria-current={props.todo ? "page" : undefined}
+        onClick={open(props.onTodo)}
+      >
+        ToDo
+      </a>
     </nav>
   );
 }

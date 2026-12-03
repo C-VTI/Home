@@ -22,6 +22,13 @@
       "when": 1796119075184,
       "tag": "0002_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796325075030,
+      "tag": "0003_tasks",
+      "breakpoints": true
     }
   ]
 }

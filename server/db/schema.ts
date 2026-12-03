@@ -115,6 +115,40 @@ export const bookmarks = sqliteTable(
 );
 
 /**
+ * Ein Task der ToDo-Ansicht (F-TODO). Gehört dem Benutzer, nicht einer Seite: Tasks-Widgets auf
+ * allen Seiten zeigen dieselben. Tags und Schritte als JSON (E-08).
+ */
+export const tasks = sqliteTable(
+  "tasks",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** Markdown; "" = keine Notizen. */
+    notes: text("notes").notNull().default(""),
+    url: text("url"),
+    /** ["Work", "Home"] */
+    tags: text("tags", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    /** [{ id, title, done }] */
+    steps: text("steps", { mode: "json" })
+      .$type<{ id: string; title: string; done: boolean }[]>()
+      .notNull()
+      .default(sql`'[]'`),
+    /** "YYYY-MM-DD" (ohne Uhrzeit), null = kein Datum. */
+    dueDate: text("due_date"),
+    /** null = offen. Erledigte Tasks werden 3 Tage danach gelöscht. */
+    doneAt: integer("done_at", { mode: "timestamp_ms" }),
+    /** Für alle Tasks eines Benutzers gemeinsam; neue bekommen die kleinste (stehen oben). */
+    position: integer("position").notNull(),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
+  },
+  (t) => [index("tasks_user_idx").on(t.userId, t.position)],
+);
+
+/**
  * Zwischenspeicher für RSS/Atom-Feeds (items: Einträge) und Kalender (url "ics:<url>", items:
  * ICS-Text ohne vergangene Termine), von allen Benutzern geteilt.
  */
