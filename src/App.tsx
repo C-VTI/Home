@@ -5,7 +5,7 @@ import { api, ApiError, errorMessage, type User } from "./api";
 import { Appearance } from "./Appearance";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
 import { Icon } from "./icons";
-import { Page } from "./page/Page";
+import { Page, WidgetDnd } from "./page/Page";
 import { PageBar, pageHref, PageTabs, todoTabHref } from "./page/PageTabs";
 import { Snowfall } from "./Snowfall";
 import { applyTheme, backgroundUrl } from "./theme";
@@ -116,8 +116,9 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
     }
   }
 
+  // Ein Drag-&-Drop-Bereich für Seiten-Tabs und Seite: Widgets lassen sich auf den Tab einer anderen Seite ziehen.
   return (
-    <>
+    <WidgetDnd>
       {user.background && (
         <div className="backdrop" style={{ backgroundImage: `url(${backgroundUrl(user.background)})` }} />
       )}
@@ -203,7 +204,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
           )
         )}
       </div>
-    </>
+    </WidgetDnd>
   );
 }
 

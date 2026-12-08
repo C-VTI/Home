@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import type { Page } from "../../shared/widgets";
 import { api, errorMessage } from "../api";
 import { onPlainClick } from "../todo/TaskBits";
+import { pageDropId } from "./Page";
 
 /** Link auf eine Seite; die erste Seite ist auch ohne Parameter erreichbar. */
 export const pageHref = (page: Page) => `/?page=${encodeURIComponent(page.slug)}`;
@@ -33,15 +35,17 @@ export function PageTabs(props: {
   return (
     <nav className="page-tabs" aria-label="Pages">
       {props.pages.map((p) => (
-        <a
+        <PageTab
           key={p.id}
-          href={pageHref(p)}
-          ref={isCurrent(p) ? currentRef : undefined}
-          aria-current={isCurrent(p) ? "page" : undefined}
-          onClick={onPlainClick(() => props.onSelect(p))}
+          page={p}
+          current={isCurrent(p)}
+          // Im Bearbeiten-Modus nimmt der Tab einer anderen Seite ein gezogenes Widget auf.
+          droppable={props.editing && !isCurrent(p)}
+          tabRef={isCurrent(p) ? currentRef : undefined}
+          onSelect={() => props.onSelect(p)}
         >
           {p.name}
-        </a>
+        </PageTab>
       ))}
       {props.editing && (
         <button className="icon-button" title="New page" aria-label="New page" onClick={props.onAdd}>
@@ -58,6 +62,35 @@ export function PageTabs(props: {
         ToDo
       </a>
     </nav>
+  );
+}
+
+function PageTab(props: {
+  page: Page;
+  current: boolean;
+  droppable: boolean;
+  tabRef?: Ref<HTMLAnchorElement>;
+  onSelect: () => void;
+  children: ReactNode;
+}) {
+  const drop = useDroppable({
+    id: pageDropId(props.page.id),
+    disabled: !props.droppable,
+  });
+  return (
+    <a
+      href={pageHref(props.page)}
+      ref={(node) => {
+        drop.setNodeRef(node);
+        if (typeof props.tabRef === "function") props.tabRef(node);
+        else if (props.tabRef) props.tabRef.current = node;
+      }}
+      className={drop.isOver ? "drop-target" : undefined}
+      aria-current={props.current ? "page" : undefined}
+      onClick={onPlainClick(props.onSelect)}
+    >
+      {props.children}
+    </a>
   );
 }
 

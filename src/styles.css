@@ -208,6 +208,13 @@ form {
   opacity: 1;
 }
 
+/* Widget wird auf den Tab gezogen: dorthin verschieben */
+.page-tabs a.drop-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px; /* die Tab-Leiste schneidet Überstehendes ab */
+  opacity: 1;
+}
+
 .page-tabs .icon-button {
   padding: 4px 12px;
   font-size: 20px;

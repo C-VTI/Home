@@ -31,7 +31,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | F-WID-04 | Bookmark-, Notiz- und Kalender-Widgets passen ihre Höhe dem Inhalt an; Wetter und News haben die Grösse S / M / L. | M |
 | F-WID-05 | Responsive: Spaltenzahl nach Bildschirmbreite (iPhone 1 Spalte, grosser Bildschirm 4+), Reihenfolge bleibt erhalten. | M |
 | F-WID-06 | Jedes Widget hat eine konfigurierbare Farbe und Transparenz. | S |
-| F-WID-07 | Mehrere Seiten pro Benutzer (z. B. Work, Private, ein Projekt), als Tabs oben links umschaltbar. Im Bearbeiten-Modus anlegen, umbenennen, sortieren, löschen (mindestens eine bleibt). Widgets lassen sich nicht zwischen Seiten verschieben. | S |
+| F-WID-07 | Mehrere Seiten pro Benutzer (z. B. Work, Private, ein Projekt), als Tabs oben links umschaltbar. Im Bearbeiten-Modus anlegen, umbenennen, sortieren, löschen (mindestens eine bleibt). Im Bearbeiten-Modus lässt sich ein Widget auf den Tab einer anderen Seite ziehen; es landet dort an letzter Stelle. | S |
 | F-WID-08 | Jede Seite hat eine eigene URL (`/?page=work`), damit ein Gerät sie als Lesezeichen oder Startseite öffnen kann. Ohne Parameter erscheint die erste Seite. Umbenennen ändert die URL. | S |
 
 ### 2.3 Bookmarks

@@ -195,6 +195,24 @@ export const widgetRoutes = new Hono<AppEnv>()
     return c.json({ widget: toWidget(row!) });
   })
 
+  /** Widget auf eine andere Seite verschieben; es landet dort zuletzt (Bookmarks wandern mit). */
+  .post("/:id/move", json(z.object({ pageId: z.string() })), async (c) => {
+    const widget = await ownedWidget(c.var.db, c.var.user.id, c.req.param("id"));
+    const page = await ownedPage(c.var.db, c.var.user.id, c.req.valid("json").pageId);
+    if (!widget || !page) return c.json({ error: "not_found" }, 404);
+    const last = await c.var.db
+      .select({ value: max(widgets.position) })
+      .from(widgets)
+      .where(eq(widgets.pageId, page.id))
+      .get();
+    const [row] = await c.var.db
+      .update(widgets)
+      .set({ pageId: page.id, position: (last?.value ?? -1) + 1, updatedAt: new Date() })
+      .where(eq(widgets.id, widget.id))
+      .returning();
+    return c.json({ widget: toWidget(row!) });
+  })
+
   .delete("/:id", async (c) => {
     const widget = await ownedWidget(c.var.db, c.var.user.id, c.req.param("id"));
     if (!widget) return c.json({ error: "not_found" }, 404);
