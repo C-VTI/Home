@@ -212,6 +212,13 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
         />
       )}
 
+      {widget.type === "birthdays" && (
+        <BirthdaysSettings
+          config={config as WidgetConfig["birthdays"]}
+          onChange={(c) => setConfig(c)}
+        />
+      )}
+
       {widget.type === "weather" && (
         <PlaceSearch
           current={(config as WidgetConfig["weather"]).place}
@@ -254,6 +261,44 @@ function TasksSettings(props: {
         value={config.count}
         onChange={(count) => props.onChange({ ...config, count })}
       />
+    </>
+  );
+}
+
+/** Birthdays-Widget: die Liste und wie viele Tage im Voraus (F-BDAY-01 bis 03). */
+function BirthdaysSettings(props: {
+  config: WidgetConfig["birthdays"];
+  onChange: (config: WidgetConfig["birthdays"]) => void;
+}) {
+  const { config } = props;
+  return (
+    <>
+      <label>
+        People – one per line: Name;Birthday;Anniversary
+        <textarea
+          className="notes-editor"
+          value={config.text}
+          maxLength={20_000}
+          rows={Math.min(16, Math.max(5, config.text.split("\n").length + 1))}
+          placeholder={"Anna Muster;14.03.1985;01.04.2019\nBen;03.11.;\nOma & Opa;;18.09.1965"}
+          spellCheck={false}
+          onChange={(e) => props.onChange({ ...config, text: e.target.value })}
+        />
+      </label>
+      <p className="hint">
+        Dates as DD.MM.YYYY, or DD.MM. without the year. Leave a field empty if you don’t need it. The
+        anniversary can be anything: joining the company, a wedding, … Lines starting with # are ignored.
+      </p>
+      <label>
+        Show the next
+        <select value={config.days} onChange={(e) => props.onChange({ ...config, days: Number(e.target.value) })}>
+          {[3, 7, 14, 30, 60, 90].map((n) => (
+            <option key={n} value={n}>
+              {n} days
+            </option>
+          ))}
+        </select>
+      </label>
     </>
   );
 }

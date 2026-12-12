@@ -40,6 +40,10 @@ const configSchemas: { [K in WidgetType]: z.ZodType } = {
     tags: z.array(z.string().trim().min(1).max(30)).max(20),
     count: z.number().int().min(1).max(50),
   }),
+  birthdays: z.object({
+    text: z.string().max(20_000),
+    days: z.number().int().min(1).max(365),
+  }),
 };
 
 const widgetPatch = z.object({

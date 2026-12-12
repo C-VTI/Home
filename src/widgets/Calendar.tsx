@@ -6,7 +6,7 @@ import { useInterval } from "./useInterval";
 const REFRESH_MS = 15 * 60 * 1000;
 /** "in 25 min" wird nur für Termine angezeigt, die innerhalb dieser Zeit beginnen. */
 const SOON_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 
 type Occurrence = CalendarEvent & { startMs: number; endMs: number };
 
@@ -158,14 +158,14 @@ function groupByDay(events: Occurrence[], now: number) {
   return groups.sort((a, b) => a.day - b.day);
 }
 
-const startOfDay = (ms: number) => {
+export const startOfDay = (ms: number) => {
   const d = new Date(ms);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 };
 const sameDay = (a: number, b: number) => startOfDay(a) === startOfDay(b);
 
 /** "Today", "Tomorrow", innerhalb einer Woche "Wednesday", sonst "Wed". */
-function dayLabel(day: number, now: number) {
+export function dayLabel(day: number, now: number) {
   const diff = Math.round((day - startOfDay(now)) / DAY_MS);
   if (diff === 0) return "Today";
   if (diff === 1) return "Tomorrow";
@@ -173,7 +173,7 @@ function dayLabel(day: number, now: number) {
 }
 
 /** "3 Dec", in einem anderen Jahr "3 Jan 2027". */
-function shortDate(ms: number) {
+export function shortDate(ms: number) {
   const d = new Date(ms);
   return d.toLocaleDateString("en-GB", {
     day: "numeric",

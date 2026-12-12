@@ -19,6 +19,7 @@ import { createPortal } from "react-dom";
 import type { Bookmark, Widget, WidgetPatch, WidgetType } from "../../shared/widgets";
 import { api, errorMessage } from "../api";
 import { BookmarksWidget } from "../widgets/Bookmarks";
+import { BirthdaysWidget } from "../widgets/Birthdays";
 import { CalendarWidget } from "../widgets/Calendar";
 import { NewsWidget } from "../widgets/News";
 import { NotesWidget } from "../widgets/Notes";
@@ -41,6 +42,7 @@ const addable: { type: WidgetType; label: string }[] = [
   { type: "news", label: "News" },
   { type: "calendar", label: "Calendar" },
   { type: "tasks", label: "Tasks" },
+  { type: "birthdays", label: "Birthdays" },
 ];
 
 /** Zuletzt geladene Widgets pro Seite: Beim Zurückwechseln erscheint die Seite sofort. */
@@ -171,7 +173,7 @@ export function Page(props: {
     });
     setWidgets((ws) => [...ws!, widget]);
     // Bookmarks, Notizen und Tasks funktionieren ohne Einstellungen
-    if (type === "search" || type === "weather" || type === "news" || type === "calendar")
+    if (type === "search" || type === "weather" || type === "news" || type === "calendar" || type === "birthdays")
       setSettingsFor(widget.id);
   }
 
@@ -300,6 +302,8 @@ function renderWidget(w: Widget, editing: boolean, canDrag: boolean, actions: Wi
       return <CalendarWidget widget={w} />;
     case "tasks":
       return <TasksWidget widget={w} editing={editing} />;
+    case "birthdays":
+      return <BirthdaysWidget widget={w} />;
   }
 }
 

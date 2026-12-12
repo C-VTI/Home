@@ -1,6 +1,6 @@
 # Home – persönliche Browser-Startseite
 
-Eine selbst gebaute Startseite für den Browser, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben Inhalte zeigt: Bookmarks, Notizen, Wetter, News, Kalender und eine Suche – frei angeordnet als Widgets –, dazu eine ToDo-Liste mit Tags, mit Login, vier Themes (Light, Dark, Terminal, Winter) und eigenem Hintergrundbild.
+Eine selbst gebaute Startseite für den Browser, die auf allen Geräten (MacBook, PC, iPhone, …) dieselben Inhalte zeigt: Bookmarks, Notizen, Wetter, News, Kalender, Geburtstage und eine Suche – frei angeordnet als Widgets –, dazu eine ToDo-Liste mit Tags, mit Login, vier Themes (Light, Dark, Terminal, Winter) und eigenem Hintergrundbild.
 
 Adresse: https://home.vti.earth
 
@@ -41,7 +41,7 @@ shared/              Typen für Frontend und API (z. B. Widget-Einstellungen, Ta
 migrations/          SQL-Migrationen, erzeugt aus dem Schema
 ```
 
-**Datenmodell:** `users` → `sessions`, `email_tokens`, `backgrounds`, `tasks`, `pages` → `widgets` → `bookmarks`; dazu `feed_cache` (News und Kalender) und `rate_limits`. Die typabhängigen Einstellungen eines Widgets (Notiztext, Wetter-Ort, Feed-URL, Kalender-URL, Suchmaschine) stehen als JSON in `widgets.config`. Farbe und Transparenz sind eigene Spalten pro Widget; Theme und Hintergrundbild gehören zum Benutzer. Jeder Benutzer hat mindestens eine Seite; `/?page=<slug>` öffnet eine bestimmte Seite (z. B. als Startseite eines Geräts), ohne Parameter die erste.
+**Datenmodell:** `users` → `sessions`, `email_tokens`, `backgrounds`, `tasks`, `pages` → `widgets` → `bookmarks`; dazu `feed_cache` (News und Kalender) und `rate_limits`. Die typabhängigen Einstellungen eines Widgets (Notiztext, Wetter-Ort, Feed-URL, Kalender-URL, Geburtstagsliste, Suchmaschine) stehen als JSON in `widgets.config`. Farbe und Transparenz sind eigene Spalten pro Widget; Theme und Hintergrundbild gehören zum Benutzer. Jeder Benutzer hat mindestens eine Seite; `/?page=<slug>` öffnet eine bestimmte Seite (z. B. als Startseite eines Geräts), ohne Parameter die erste.
 
 **ToDo:** Tasks gehören dem Benutzer, nicht einer Seite; Tags und Schritte stehen als JSON am Task. Die ToDo-Ansicht (`/?view=todo`, gefiltert `&tag=Work`) und alle Tasks-Widgets teilen sich im Browser einen Speicher, der alle Tasks auf einmal lädt. Erledigte Tasks löscht die API beim Laden, sobald sie älter als 3 Tage sind (siehe E-08).
 

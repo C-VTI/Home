@@ -28,7 +28,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | F-WID-01 | Alle Inhalte sind Widgets mit Titel auf einer Seite des Benutzers. | M |
 | F-WID-02 | In einem **Bearbeiten-Modus** können Widgets hinzugefügt, entfernt und per Drag & Drop verschoben werden. | M |
 | F-WID-03 | Inhalte von Widgets (Bookmarks, Notizen, Einstellungen) sind auf allen Geräten bearbeitbar; das Layout nur auf grossen Bildschirmen (nicht auf dem iPhone). | M |
-| F-WID-04 | Bookmark-, Notiz- und Kalender-Widgets passen ihre Höhe dem Inhalt an; Wetter und News haben die Grösse S / M / L. | M |
+| F-WID-04 | Bookmark-, Notiz-, Kalender- und Birthdays-Widgets passen ihre Höhe dem Inhalt an; Wetter und News haben die Grösse S / M / L. | M |
 | F-WID-05 | Responsive: Spaltenzahl nach Bildschirmbreite (iPhone 1 Spalte, grosser Bildschirm 4+), Reihenfolge bleibt erhalten. | M |
 | F-WID-06 | Jedes Widget hat eine konfigurierbare Farbe und Transparenz. | S |
 | F-WID-07 | Mehrere Seiten pro Benutzer (z. B. Work, Private, ein Projekt), als Tabs oben links umschaltbar. Im Bearbeiten-Modus anlegen, umbenennen, sortieren, löschen (mindestens eine bleibt). Im Bearbeiten-Modus lässt sich ein Widget auf den Tab einer anderen Seite ziehen; es landet dort an letzter Stelle. | S |
@@ -86,6 +86,15 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | F-TODO-07 | Überfällige Tasks sind rot, heute fällige hervorgehoben. „Heute“ gilt in der Zeitzone des Browsers. | M |
 | F-TODO-08 | Tags: beliebig viele pro Task, aus bestehenden wählen oder neu anlegen; Gross-/Kleinschreibung zählt nicht („work“ wird zu „Work“). Neben der Liste (auf dem iPhone darüber) stehen alle Tags mit der Zahl offener Tasks, dazu „All“ und „No tag“. Gewählte Tags filtern die Liste; mehrere gewählte gelten als *oder*. Tags lassen sich umbenennen (auch zusammenführen) und löschen – für alle Tasks. | M |
 | F-TODO-09 | Widget „Tasks“ für die normalen Seiten: offene Tasks mit wählbaren Tags (*oder*, leer = alle) und maximaler Anzahl. Überfällige und heutige zuoberst (nach Datum), danach die übrigen in der eigenen Reihenfolge, auch solche ohne Datum. Abhaken und schnell erfassen im Widget; ein Klick auf den Titel öffnet den Task in der ToDo-Ansicht. | M |
+
+### 2.6c Geburtstage & Jahrestage
+
+| ID | Anforderung | Prio |
+|----|-------------|------|
+| F-BDAY-01 | Widget „Birthdays“: Die Liste wird in den Widget-Einstellungen in einem Textfeld gepflegt, eine Person pro Zeile im Format `Name;Geburtstag;Jahrestag`. Jede Liste gehört zu ihrem Widget (keine gemeinsame Liste). Der Jahrestag ist bewusst allgemein: je nach Person z. B. Firmeneintritt oder Hochzeitstag. | M |
+| F-BDAY-02 | Datumsformat `TT.MM.JJJJ`; das Jahr darf fehlen (`TT.MM.`). Ein Feld darf leer sein (nur Geburtstag, nur Jahrestag), aber nicht beide. Leerzeilen und Zeilen, die mit `#` beginnen, werden ignoriert. Fehlerhafte Zeilen werden übersprungen; das Widget zeigt dann einen Hinweis mit ihrer Anzahl. | M |
+| F-BDAY-03 | Anzeige: alle Ereignisse der nächsten x Tage (einstellbar, Standard 7) inkl. heute, nach Datum sortiert und nach Tagen gruppiert (Today, Tomorrow, Wochentag mit Datum, wie F-CAL-02). Ein Eintrag lautet `Emoji Name (Jahre)` ohne weiteren Text: 🎂 für Geburtstag, 🎉 für Jahrestag; „(Jahre)“ nur, wenn das Jahr bekannt ist (Alter bzw. Anzahl Jahre). Heute ist hervorgehoben. | M |
+| F-BDAY-04 | Steht im Zeitraum nichts an, wird das nächste Ereignis genannt (z. B. „Nothing in the next 7 days. Next: 🎂 Ben, 3 Nov“). Ein 29. Februar erscheint in Nicht-Schaltjahren am 28. Februar. „Heute“ gilt in der Zeitzone des Browsers; um Mitternacht aktualisiert sich das Widget von selbst. | S |
 
 ### 2.7 Suche
 

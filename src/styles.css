@@ -876,6 +876,22 @@ input[type="range"] {
   font-size: 18px;
 }
 
+/* Birthdays: Tagesgruppen wie beim Kalender */
+.bday {
+  padding: 4px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.bday.today {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 600;
+}
+
 /* Kalender */
 .calendar {
   display: grid;
