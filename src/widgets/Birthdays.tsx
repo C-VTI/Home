@@ -22,7 +22,7 @@ export function BirthdaysWidget({ widget }: { widget: WidgetOf<"birthdays"> }) {
   const { entries, invalid } = parseList(text);
   const invalidHint = invalid > 0 && (
     <p className="hint">
-      {invalid === 1 ? "1 line" : `${invalid} lines`} could not be read (format: Name;DD.MM.YYYY;DD.MM.YYYY).
+      {invalid === 1 ? "1 line" : `${invalid} lines`} could not be read (format: Name;DD.MM.YYYY;DD.MM.YYYY, year optional: DD.MM.).
     </p>
   );
 
