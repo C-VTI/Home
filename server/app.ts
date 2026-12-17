@@ -5,6 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import * as schema from "./db/schema";
 import type { AppEnv } from "./env";
 import { auth } from "./routes/auth";
+import { backupRoutes } from "./routes/backup";
 import { calendarRoutes } from "./routes/calendar";
 import { faviconRoutes } from "./routes/favicon";
 import { feedRoutes } from "./routes/feed";
@@ -35,6 +36,7 @@ app.route("/calendar", calendarRoutes);
 app.route("/favicon", faviconRoutes);
 app.route("/settings", settingsRoutes);
 app.route("/icons", iconRoutes);
+app.route("/backup", backupRoutes);
 
 app.onError((err, c) => {
   // z. B. unlesbares JSON → 400 statt 500

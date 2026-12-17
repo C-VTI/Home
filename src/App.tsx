@@ -5,6 +5,7 @@ import { api, ApiError, errorMessage, type User } from "./api";
 import { Appearance } from "./Appearance";
 import { HeaderSearch, SearchSettings } from "./HeaderSearch";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
+import { BackupSettings } from "./BackupSettings";
 import { Icon } from "./icons";
 import { Page, WidgetDnd } from "./page/Page";
 import { PageBar, pageHref, PageTabs, todoTabHref } from "./page/PageTabs";
@@ -171,6 +172,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
           <div className="settings">
             <Appearance user={user} onChange={props.onUserChange} />
             <SearchSettings user={user} onChange={props.onUserChange} />
+            <BackupSettings />
             <AccountSettings email={user.email} onDeleted={props.onSignedOut} />
           </div>
         ) : todo ? (

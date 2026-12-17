@@ -10,7 +10,7 @@ import { json } from "../lib/validate";
 
 const tag = z.string().trim().min(1).max(TAG_MAX);
 
-const taskInput = z.object({
+export const taskInput = z.object({
   title: z.string().trim().min(1).max(300),
   notes: z.string().max(20_000).optional(),
   url: z.url({ protocol: /^https?$/ }).max(2000).nullable().optional(),

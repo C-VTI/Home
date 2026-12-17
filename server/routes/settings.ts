@@ -9,8 +9,8 @@ import { userPayload } from "../lib/user";
 import { json } from "../lib/validate";
 
 /** Das Frontend verkleinert Bilder vorher; die Grenze schützt die Datenbank (max. 2 MB pro Zeile). */
-const MAX_BYTES = 1_000_000;
-const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+export const MAX_BYTES = 1_000_000;
+export const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 
 export const settingsRoutes = new Hono<AppEnv>()
   .use(requireUser)

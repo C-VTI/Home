@@ -19,7 +19,7 @@ import { ownedPage } from "./pages";
 const httpUrl = z.url({ protocol: /^https?$/ }).max(2000);
 
 /** Erlaubte Einstellungen pro Widget-Typ. */
-const configSchemas: { [K in WidgetType]: z.ZodType } = {
+export const configSchemas: { [K in WidgetType]: z.ZodType } = {
   bookmarks: z.object({}),
   notes: z.object({ text: z.string().max(20_000) }),
   weather: z.object({
@@ -54,7 +54,7 @@ const widgetPatch = z.object({
   config: z.unknown().optional(),
 });
 
-const bookmarkInput = z.object({
+export const bookmarkInput = z.object({
   title: z.string().trim().min(1).max(100),
   url: httpUrl,
   icon: z

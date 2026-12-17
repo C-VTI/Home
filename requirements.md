@@ -112,6 +112,13 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | F-UI-02 | Ein eigenes Hintergrundbild hochladen. | S |
 | F-UI-03 | Die Oberfläche ist auf Englisch. | M |
 
+### 2.8a Backup
+
+| ID | Anforderung | Prio |
+|----|-------------|------|
+| F-BAK-01 | In den Einstellungen alles eines Kontos als JSON-Datei herunterladen: Seiten, Widgets, Bookmarks, alle Tasks (auch erledigte), Theme, Suche und Hintergrundbild (als Base64). Ohne E-Mail, Passwort und Sitzungen; ohne interne IDs. Ein Hinweis warnt, dass die Datei private Links (z. B. Kalender-Adressen) enthält. | S |
+| F-BAK-02 | Eine solche Datei wieder einspielen, auch in ein anderes Konto. Sie **ersetzt** alles (nach Rückfrage), nichts wird zusammengeführt. Die Datei wird vollständig geprüft, bevor etwas gelöscht wird; das Ersetzen läuft als eine Transaktion. Die Datei trägt eine Formatversion, damit spätere Versionen ältere Dateien umwandeln können. | S |
+
 ### 2.9 Website-Watcher
 
 | ID | Anforderung | Prio |
@@ -156,6 +163,5 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 
 Können während der Umsetzung geklärt werden.
 
-- O-01 Backup der Daten und Bilder? Export/Import als JSON für Benutzer?
 - O-02 Reicht das CPU-Limit des Gratis-Plans (10 ms pro Anfrage) für das Passwort-Hashing? Lokal gemessen: ca. 9 ms; auf Cloudflare liefen erste Logins ohne Abbruch. Im Betrieb beobachten; sonst Workers Paid (5 $/Monat).
 - O-03 Aufräumen: Abgelaufene Sitzungen, E-Mail-Links, Rate-Limit-Zähler und Konten ohne Bestätigung bleiben liegen. Später per Cron-Worker regelmässig löschen.
