@@ -20,6 +20,7 @@ import { api, errorMessage } from "../api";
 import { BookmarksWidget } from "../widgets/Bookmarks";
 import { BirthdaysWidget } from "../widgets/Birthdays";
 import { CalendarWidget } from "../widgets/Calendar";
+import { ClimateWidget } from "../widgets/Climate";
 import { NewsWidget } from "../widgets/News";
 import { NotesWidget } from "../widgets/Notes";
 import { TasksWidget } from "../widgets/Tasks";
@@ -40,6 +41,7 @@ const addable: { type: WidgetType; label: string }[] = [
   { type: "calendar", label: "Calendar" },
   { type: "tasks", label: "Tasks" },
   { type: "birthdays", label: "Birthdays" },
+  { type: "climate", label: "Room climate" },
 ];
 
 /** Zuletzt geladene Widgets pro Seite: Beim Zurückwechseln erscheint die Seite sofort. */
@@ -164,7 +166,7 @@ export function Page(props: { pageId: string; editing: boolean }) {
     });
     setWidgets((ws) => [...ws!, widget]);
     // Bookmarks, Notizen und Tasks funktionieren ohne Einstellungen
-    if (type === "weather" || type === "news" || type === "calendar" || type === "birthdays")
+    if (type === "weather" || type === "news" || type === "calendar" || type === "birthdays" || type === "climate")
       setSettingsFor(widget.id);
   }
 
@@ -284,6 +286,8 @@ function renderWidget(w: Widget, editing: boolean, canDrag: boolean, actions: Wi
       return <TasksWidget widget={w} editing={editing} />;
     case "birthdays":
       return <BirthdaysWidget widget={w} />;
+    case "climate":
+      return <ClimateWidget widget={w} />;
   }
 }
 

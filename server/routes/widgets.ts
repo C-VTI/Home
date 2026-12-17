@@ -9,6 +9,7 @@ import {
   widgetTypes,
   type WidgetType,
 } from "../../shared/widgets";
+import { climateHours } from "../../shared/climate";
 import { bookmarks, widgets } from "../db/schema";
 import type { AppEnv, Db } from "../env";
 import { runBatch } from "../lib/batch";
@@ -39,6 +40,10 @@ export const configSchemas: { [K in WidgetType]: z.ZodType } = {
   birthdays: z.object({
     text: z.string().max(20_000),
     days: z.number().int().min(1).max(365),
+  }),
+  climate: z.object({
+    sensorId: z.string().max(64).nullable(),
+    hours: z.union(climateHours.map((h) => z.literal(h))),
   }),
 };
 

@@ -1,11 +1,12 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
+import { climateHours, type Sensor } from "../../shared/climate";
 import {
   type Size,
   sizedTypes,
   type Widget,
   type WidgetConfig,
 } from "../../shared/widgets";
-import { errorMessage } from "../api";
+import { api, errorMessage } from "../api";
 import { knownTags, useTasks } from "../todo/store";
 import { TagInput } from "../todo/TaskBits";
 import { PlaceSearch } from "../widgets/Weather";
@@ -190,6 +191,13 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
         />
       )}
 
+      {widget.type === "climate" && (
+        <ClimateSettings
+          config={config as WidgetConfig["climate"]}
+          onChange={(c) => setConfig(c)}
+        />
+      )}
+
       {widget.type === "weather" && (
         <PlaceSearch
           current={(config as WidgetConfig["weather"]).place}
@@ -266,6 +274,57 @@ function BirthdaysSettings(props: {
           {[3, 7, 14, 30, 60, 90].map((n) => (
             <option key={n} value={n}>
               {n} days
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}
+
+/** Raumklima-Widget: welcher Sensor und welcher Zeitraum zuerst (F-CLIM-03). */
+function ClimateSettings(props: {
+  config: WidgetConfig["climate"];
+  onChange: (config: WidgetConfig["climate"]) => void;
+}) {
+  const { config } = props;
+  const [sensors, setSensors] = useState<Sensor[] | null>(null);
+  useEffect(() => {
+    api<{ sensors: Sensor[] }>("/sensors")
+      .then((r) => setSensors(r.sensors))
+      .catch(() => setSensors([]));
+  }, []);
+
+  if (!sensors) return null;
+  if (!sensors.length) return <p className="hint">No sensors yet. Add one in Settings → Sensors first.</p>;
+  return (
+    <>
+      <label>
+        Sensor
+        <select
+          value={config.sensorId ?? ""}
+          required
+          onChange={(e) => props.onChange({ ...config, sensorId: e.target.value || null })}
+        >
+          <option value="">Choose a sensor…</option>
+          {sensors.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Default time range
+        <select
+          value={config.hours}
+          onChange={(e) =>
+            props.onChange({ ...config, hours: Number(e.target.value) as WidgetConfig["climate"]["hours"] })
+          }
+        >
+          {climateHours.map((h) => (
+            <option key={h} value={h}>
+              {h === 168 ? "7 days" : `${h} hours`}
             </option>
           ))}
         </select>

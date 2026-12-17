@@ -1,6 +1,7 @@
 /** Typen für Widgets, gemeinsam für Frontend und API. */
+import type { ClimateHours } from "./climate";
 
-export const widgetTypes = ["bookmarks", "notes", "weather", "news", "calendar", "tasks", "birthdays"] as const;
+export const widgetTypes = ["bookmarks", "notes", "weather", "news", "calendar", "tasks", "birthdays", "climate"] as const;
 export type WidgetType = (typeof widgetTypes)[number];
 
 /** Einstellungen pro Widget-Typ (Spalte widgets.config). */
@@ -15,6 +16,8 @@ export type WidgetConfig = {
   tasks: { tags: string[]; count: number };
   /** text: eine Person pro Zeile, "Name;Geburtstag;Jahrestag" (F-BDAY-01). days: Zeitraum in Tagen. */
   birthdays: { text: string; days: number };
+  /** sensorId: null = noch keiner gewählt. hours: angezeigter Zeitraum (F-CLIM-03). */
+  climate: { sensorId: string | null; hours: ClimateHours };
 };
 
 export const widgetDefaults: { [K in WidgetType]: { title: string; config: WidgetConfig[K] } } = {
@@ -25,10 +28,11 @@ export const widgetDefaults: { [K in WidgetType]: { title: string; config: Widge
   calendar: { title: "Calendar", config: { url: "", count: 5 } },
   tasks: { title: "Tasks", config: { tags: [], count: 8 } },
   birthdays: { title: "Birthdays", config: { text: "", days: 7 } },
+  climate: { title: "Room climate", config: { sensorId: null, hours: 24 } },
 };
 
 /** Nur diese Typen haben eine wählbare Grösse; die anderen passen sich dem Inhalt an. */
-export const sizedTypes: readonly WidgetType[] = ["weather", "news"];
+export const sizedTypes: readonly WidgetType[] = ["weather", "news", "climate"];
 
 /** Suchmaschinen für die Suche in der Kopfzeile (F-SRCH-01). */
 export const searchEngineIds = ["google", "duckduckgo", "startpage"] as const;

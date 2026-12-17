@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { searchEngineIds, themes, widgetTypes } from "../../shared/widgets";
 
 const id = () => text("id").primaryKey();
@@ -83,7 +83,7 @@ export const widgets = sqliteTable(
     type: text("type", { enum: widgetTypes }).notNull(),
     title: text("title").notNull(),
     position: integer("position").notNull(),
-    /** Nur für Wetter und News; die anderen Widgets passen sich dem Inhalt an. */
+    /** Nur für Wetter, News und Raumklima; die anderen Widgets passen sich dem Inhalt an. */
     size: text("size", { enum: ["S", "M", "L"] }),
     /** Hintergrundfarbe als Hex-Wert (z. B. "#facc15"); null = Farbe des Themes. */
     color: text("color"),
@@ -179,3 +179,40 @@ export const backgrounds = sqliteTable("backgrounds", {
   data: text("data").notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+/**
+ * Ein Raumsensor (F-CLIM-01), z. B. eine Oxocard. Meldet sich mit einem eigenen Schlüssel statt mit
+ * einer Sitzung; gespeichert ist nur dessen SHA-256-Hash (wie bei Sitzungen).
+ */
+export const sensors = sqliteTable(
+  "sensors",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    keyHash: text("key_hash").notNull().unique(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sensors_user_idx").on(t.userId)],
+);
+
+/** Eine Messung eines Sensors. Zeitpunkt setzt der Server beim Empfang; fehlende Werte sind null. */
+export const climateReadings = sqliteTable(
+  "climate_readings",
+  {
+    id: integer("id").primaryKey({ autoIncrement: false }),
+    sensorId: text("sensor_id")
+      .notNull()
+      .references(() => sensors.id, { onDelete: "cascade" }),
+    measuredAt: integer("measured_at", { mode: "timestamp" }).notNull(),
+    /** ppm */
+    co2: integer("co2"),
+    /** °C */
+    temperature: real("temperature"),
+    /** % relative Feuchte */
+    humidity: real("humidity"),
+  },
+  (t) => [index("climate_sensor_time_idx").on(t.sensorId, t.measuredAt)],
+);

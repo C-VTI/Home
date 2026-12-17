@@ -96,6 +96,16 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 | F-BDAY-03 | Anzeige: alle Ereignisse der nächsten x Tage (einstellbar, Standard 7) inkl. heute, nach Datum sortiert und nach Tagen gruppiert (Today, Tomorrow, Wochentag mit Datum, wie F-CAL-02). Ein Eintrag lautet `Emoji Name (Jahre)` ohne weiteren Text: 🎂 für Geburtstag, 🎉 für Jahrestag; „(Jahre)“ nur, wenn das Jahr bekannt ist (Alter bzw. Anzahl Jahre). Heute ist hervorgehoben. | M |
 | F-BDAY-04 | Steht im Zeitraum nichts an, wird das nächste Ereignis genannt (z. B. „Nothing in the next 7 days. Next: 🎂 Ben, 3 Nov“). Ein 29. Februar erscheint in Nicht-Schaltjahren am 28. Februar. „Heute“ gilt in der Zeitzone des Browsers; um Mitternacht aktualisiert sich das Widget von selbst. | S |
 
+### 2.6d Raumklima
+
+| ID | Anforderung | Prio |
+|----|-------------|------|
+| F-CLIM-01 | Raumsensoren (z. B. Oxocard Science+) in den Einstellungen anlegen, umbenennen und löschen, mehrere pro Konto (ein Sensor pro Raum). Jeder Sensor bekommt einen eigenen Schlüssel, der nur beim Anlegen bzw. Erneuern einmal angezeigt wird; gespeichert ist nur sein Hash. Löschen entfernt alle Messungen. | M |
+| F-CLIM-02 | Der Sensor schickt alle 5 Minuten CO₂ (ppm), Temperatur (°C) und relative Feuchte (%) per HTTPS-POST an `/api/climate/readings` (`Authorization: Bearer <Schlüssel>`, JSON-Body, jeder Wert optional). Den Zeitpunkt setzt der Server. Messungen weniger als 1 Minute nach der letzten werden abgelehnt. Antwort bei Erfolg: 200 (die Oxocard wertet nur 200 als Erfolg). | M |
+| F-CLIM-03 | Widget „Room climate“: aktuelle Werte eines Sensors; CO₂ mit Stufe als Punkt und Wort (bis 550 ppm Excellent, bis 1000 Good, bis 1600 Ventilate, darüber Poor – wie auf der Oxocard). Verlauf einer Kennzahl (Klick auf ihren Wert) über 6 h, 24 h (Einzelwerte) oder 7 Tage (Stundenmittel), mit Fadenkreuz und Tooltip; Lücken unterbrechen die Linie. Grösse S nur Werte, M/L mit Verlauf. Hinweis, wenn seit 15 Minuten keine Messung kam. Aktualisiert sich alle 5 Minuten. | M |
+
+Das Programm für die Oxocard liegt in `devices/oxocard/room-climate.py` (NanoPy).
+
 ### 2.7 Suche
 
 | ID | Anforderung | Prio |
@@ -116,7 +126,7 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 
 | ID | Anforderung | Prio |
 |----|-------------|------|
-| F-BAK-01 | In den Einstellungen alles eines Kontos als JSON-Datei herunterladen: Seiten, Widgets, Bookmarks, alle Tasks (auch erledigte), Theme, Suche und Hintergrundbild (als Base64). Ohne E-Mail, Passwort und Sitzungen; ohne interne IDs. Ein Hinweis warnt, dass die Datei private Links (z. B. Kalender-Adressen) enthält. | S |
+| F-BAK-01 | In den Einstellungen alles eines Kontos als JSON-Datei herunterladen: Seiten, Widgets, Bookmarks, alle Tasks (auch erledigte), Theme, Suche und Hintergrundbild (als Base64). Ohne E-Mail, Passwort und Sitzungen; ohne interne IDs; ohne Sensoren und Messungen (zu gross, Schlüssel nicht übertragbar) – ein Restore lässt sie unverändert. Ein Hinweis warnt, dass die Datei private Links (z. B. Kalender-Adressen) enthält. | S |
 | F-BAK-02 | Eine solche Datei wieder einspielen, auch in ein anderes Konto. Sie **ersetzt** alles (nach Rückfrage), nichts wird zusammengeführt. Die Datei wird vollständig geprüft, bevor etwas gelöscht wird; das Ersetzen läuft als eine Transaktion. Die Datei trägt eine Formatversion, damit spätere Versionen ältere Dateien umwandeln können. | S |
 
 ### 2.9 Website-Watcher
@@ -158,6 +168,7 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 | E-06 | Icons | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (Logos, Apache-2.0) und [Lucide](https://lucide.dev) (Symbole, ISC). Über die eigene API geladen und im Cloudflare-Cache gehalten. Keine automatischen Vorschläge, kein eigener Upload. | Logos für Geräte/Apps plus allgemeine Symbole für alles ohne Logo; Lucide-Symbole übernehmen die Theme-Farbe. |
 | E-07 | Kalender | ICS-Dateien holt die API ab, entfernt vergangene Termine mit einem Textfilter und speichert sie 15 Minuten in D1. Serientermine rechnet der Browser mit ical.js aus. | Grosse Outlook-Kalender (~1 MB, über 100 Serien) brauchen dafür 60–120 ms CPU; Pages Functions im Gratis-Plan erlauben 10 ms. Der Abruf bleibt auf dem Server (CORS, Cache). |
 | E-08 | ToDo | Eine Tabelle `tasks` pro Benutzer; Tags und Schritte als JSON-Spalten am Task (keine eigenen Tabellen). Der Browser lädt alle Tasks auf einmal und filtert selbst. Erledigte Tasks löscht die API beim Laden der Liste, wenn sie älter als 3 Tage sind – ohne Cron-Job. | Bei einer persönlichen Liste (einige hundert Tasks) einfach und schnell; Tag-Statistik und Filter brauchen keine Abfragen. |
+| E-09 | Raumklima | Messungen in D1 (Tabelle `climate_readings`, eine Zeile pro Messung, Index auf Sensor und Zeit), nicht in Azure oder Neon. Stundenmittel rechnet SQLite bei der Abfrage. | Etwa 290 Zeilen pro Tag und Sensor – weit unter den Gratis-Grenzen von D1. Keine zweite Plattform, kein Kaltstart (Neon Free), Auswertung im selben Projekt. |
 
 ## 6. Offene Fragen
 

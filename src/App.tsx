@@ -9,6 +9,7 @@ import { BackupSettings } from "./BackupSettings";
 import { Icon } from "./icons";
 import { Page, WidgetDnd } from "./page/Page";
 import { PageBar, pageHref, PageTabs, todoTabHref } from "./page/PageTabs";
+import { SensorSettings } from "./SensorSettings";
 import { Snowfall } from "./Snowfall";
 import { applyTheme, backgroundUrl } from "./theme";
 import { TodoView } from "./todo/TodoView";
@@ -172,6 +173,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
           <div className="settings">
             <Appearance user={user} onChange={props.onUserChange} />
             <SearchSettings user={user} onChange={props.onUserChange} />
+            <SensorSettings />
             <BackupSettings />
             <AccountSettings email={user.email} onDeleted={props.onSignedOut} />
           </div>

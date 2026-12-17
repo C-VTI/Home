@@ -737,6 +737,211 @@ input[type="range"] {
   border-radius: 10px;
 }
 
+/* Raumklima */
+.climate {
+  display: grid;
+  gap: 10px;
+}
+
+.climate-now {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Kacheln mit den aktuellen Werten; ein Klick zeigt deren Verlauf */
+.climate-tile {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  font-weight: normal;
+  text-align: left;
+}
+
+.climate-tile:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.climate-tile.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.climate-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.climate-value {
+  font-size: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.climate-value small {
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+/* CO₂-Stufe: immer Punkt und Wort, nie nur Farbe */
+.co2-level {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.co2-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.co2-excellent .co2-dot { background: #0284c7; }
+.co2-good .co2-dot { background: #16a34a; }
+.co2-ventilate .co2-dot { background: #d97706; }
+.co2-poor .co2-dot { background: #dc2626; }
+.co2-ventilate,
+.co2-poor {
+  font-weight: 600;
+}
+
+.climate-ranges {
+  justify-self: end;
+}
+
+.climate-ranges button {
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+.climate-chart {
+  position: relative;
+}
+
+.climate-chart svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.chart-grid line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart-grid text,
+.chart-axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.chart-ref {
+  stroke: var(--muted);
+  stroke-dasharray: 3 4;
+  opacity: 0.7;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-area {
+  fill: var(--accent);
+  opacity: 0.12;
+}
+
+.chart-dot {
+  fill: var(--accent);
+}
+
+.chart-hover line {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.chart-hover circle {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.chart-tooltip {
+  position: absolute;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: grid;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chart-tooltip span {
+  color: var(--muted);
+}
+
+.climate-empty {
+  display: grid;
+  place-items: center;
+}
+
+.climate-fresh.stale {
+  color: var(--danger);
+}
+
+/* Sensoren in den Einstellungen */
+.sensor {
+  display: grid;
+  gap: 4px;
+}
+
+.sensor-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.sensor-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.sensor-key {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+
+.sensor-key p {
+  margin: 0;
+}
+
+.sensor-key code {
+  overflow-wrap: anywhere;
+}
+
+.sensor-key > .link {
+  justify-self: start;
+}
+
 /* Wetter */
 .weather .place {
   color: var(--muted);
@@ -1214,7 +1419,7 @@ input[type="range"] {
 }
 
 /* Knöpfe als [ ok ] */
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button) {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile) {
   background: transparent;
   color: var(--fg);
   border: 0; /* die eckigen Klammern sind Rahmen genug */
@@ -1222,15 +1427,15 @@ input[type="range"] {
   padding-inline: 6px;
 }
 
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button):hover:not(:disabled) {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile):hover:not(:disabled) {
   background: rgb(57 255 106 / 0.15);
 }
 
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button)::before {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile)::before {
   content: "[ ";
 }
 
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button)::after {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile)::after {
   content: " ]";
 }
 
