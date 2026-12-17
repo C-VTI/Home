@@ -245,8 +245,8 @@ form {
   overflow-wrap: anywhere;
 }
 
-/* Suche in der Kopfzeile (Option "inHeader" des Such-Widgets) */
-.header-slot {
+/* Suche in der Kopfzeile zwischen Seiten-Tabs und Menü (F-SRCH-01) */
+.header-search {
   flex: 1 1 280px;
   max-width: 640px;
   margin-inline: auto;
@@ -254,24 +254,45 @@ form {
   display: grid;
 }
 
-.header-slot:empty {
-  display: none;
+/* Suche fest in der Mitte, damit sie nicht springt, wenn Tabs oder Menü (Bearbeiten) breiter werden */
+@media (min-width: 1100px) {
+  .header:has(.header-search) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 640px) minmax(0, 1fr);
+  }
+
+  .header:has(.header-search) .page-tabs {
+    justify-self: start;
+  }
+
+  .header:has(.header-search) .topbar {
+    justify-self: end;
+    grid-column: 3;
+  }
+
+  .header-search {
+    grid-column: 2;
+    max-width: none;
+    margin: 0;
+  }
 }
 
-.header-slot .search input {
+/* Bei weniger Platz eine eigene Zeile über die volle Breite, unter Tabs und Menü */
+@media (max-width: 1099px) {
+  .header-search {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+.header-search input {
   height: 100%;
   border-radius: 999px;
   padding-inline: 20px;
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-}
-
-.checkbox {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  color: var(--fg);
 }
 
 .topbar .icon-button {
@@ -429,7 +450,7 @@ button.secondary {
 [data-theme="terminal"] .topbar,
 [data-theme="terminal"] .page-tabs,
 [data-theme="terminal"] .page-tabs a,
-[data-theme="terminal"] .header-slot .search input {
+[data-theme="terminal"] .header-search input {
   border-radius: 2px;
 }
 
@@ -709,14 +730,6 @@ input[type="range"] {
 }
 
 /* Suche */
-.widget-search:not(.editing) .widget-header {
-  display: none;
-}
-
-.widget-search:not(.editing) {
-  padding: 8px;
-}
-
 .search input {
   width: 100%;
   font-size: 17px;

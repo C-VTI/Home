@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { themes, widgetTypes } from "../../shared/widgets";
+import { searchEngineIds, themes, widgetTypes } from "../../shared/widgets";
 
 const id = () => text("id").primaryKey();
 const createdAt = () =>
@@ -14,6 +14,8 @@ export const users = sqliteTable("users", {
   passwordHash: text("password_hash"),
   emailVerifiedAt: integer("email_verified_at", { mode: "timestamp" }),
   theme: text("theme", { enum: themes }).notNull().default("dark"),
+  /** Suche in der Kopfzeile (F-SRCH-01). null = ausgeschaltet. */
+  searchEngine: text("search_engine", { enum: searchEngineIds }).default("google"),
   createdAt: createdAt(),
 });
 

@@ -100,9 +100,9 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 
 | ID | Anforderung | Prio |
 |----|-------------|------|
-| F-SRCH-01 | Suchfeld mit einer aktiven Suchmaschine, wählbar in der Konfiguration des Widgets (z. B. Google, DuckDuckGo, Startpage). | M |
+| F-SRCH-01 | Suchfeld fest in der Kopfzeile (kein Widget), auf allen Seiten und auch im Bearbeiten-Modus und in der ToDo-Ansicht. In den Einstellungen ein- und ausschaltbar, mit wählbarer Suchmaschine (Google, DuckDuckGo, Startpage); Standard für neue Konten: Google. | M |
 | F-SRCH-02 | Tastaturkürzel `/` setzt den Cursor ins Suchfeld. | S |
-| F-SRCH-03 | Option pro Such-Widget: auf grossen Bildschirmen (ab 3 Spalten) in der Kopfzeile zwischen Seiten-Tabs und Menü statt im Raster. Pro Seite höchstens eine; im Bearbeiten-Modus und auf kleineren Bildschirmen bleibt sie ein normales Widget. Die E-Mail-Adresse steht dafür in den Einstellungen statt in der Menüleiste. | S |
+| F-SRCH-03 | Ab 3 Spalten steht die Suche fest in der Mitte zwischen Seiten-Tabs und Menü und verschiebt sich auch beim Bearbeiten nicht; auf kleineren Bildschirmen steht sie in einer eigenen Zeile über die volle Breite. Die E-Mail-Adresse steht dafür in den Einstellungen statt in der Menüleiste. | S |
 
 ### 2.8 Darstellung
 

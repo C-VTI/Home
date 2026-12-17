@@ -15,7 +15,6 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { type HTMLAttributes, type ReactNode, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import type { Bookmark, Widget, WidgetPatch, WidgetType } from "../../shared/widgets";
 import { api, errorMessage } from "../api";
 import { BookmarksWidget } from "../widgets/Bookmarks";
@@ -23,7 +22,6 @@ import { BirthdaysWidget } from "../widgets/Birthdays";
 import { CalendarWidget } from "../widgets/Calendar";
 import { NewsWidget } from "../widgets/News";
 import { NotesWidget } from "../widgets/Notes";
-import { SearchWidget } from "../widgets/Search";
 import { TasksWidget } from "../widgets/Tasks";
 import { WeatherWidget } from "../widgets/Weather";
 import { WidgetFrame } from "./WidgetFrame";
@@ -37,7 +35,6 @@ export type WidgetActions = {
 const addable: { type: WidgetType; label: string }[] = [
   { type: "bookmarks", label: "Bookmarks" },
   { type: "notes", label: "Notes" },
-  { type: "search", label: "Search" },
   { type: "weather", label: "Weather" },
   { type: "news", label: "News" },
   { type: "calendar", label: "Calendar" },
@@ -81,13 +78,8 @@ export function WidgetDnd(props: { children: ReactNode }) {
   );
 }
 
-export function Page(props: {
-  pageId: string;
-  editing: boolean;
-  /** Platz in der Kopfzeile für eine Suche mit "inHeader". */
-  headerSlot: HTMLElement | null;
-}) {
-  const { pageId, editing, headerSlot } = props;
+export function Page(props: { pageId: string; editing: boolean }) {
+  const { pageId, editing } = props;
   const [widgets, setWidgets] = useState<Widget[] | null>(() => cache.get(pageId) ?? null);
   const [failed, setFailed] = useState(false);
   const [settingsFor, setSettingsFor] = useState<string | null>(null);
@@ -95,7 +87,6 @@ export function Page(props: {
   const columns = useColumns();
   // Layout nur auf grösseren Bildschirmen verschiebbar, nicht auf dem iPhone (F-WID-03).
   const canDrag = editing && columns > 1;
-  useSearchShortcut();
   useDndMonitor({
     onDragStart: (e) => setDragging(String(e.active.id)),
     onDragCancel: () => setDragging(null),
@@ -173,28 +164,19 @@ export function Page(props: {
     });
     setWidgets((ws) => [...ws!, widget]);
     // Bookmarks, Notizen und Tasks funktionieren ohne Einstellungen
-    if (type === "search" || type === "weather" || type === "news" || type === "calendar" || type === "birthdays")
+    if (type === "weather" || type === "news" || type === "calendar" || type === "birthdays")
       setSettingsFor(widget.id);
   }
 
   if (failed) return <p className="empty">Could not load your page. Please reload.</p>;
   if (!widgets) return null;
 
-  // Eine Suche mit "inHeader" wandert ab 3 Spalten in die Kopfzeile – nicht beim Bearbeiten,
-  // damit man sie dort weiterhin einstellen und verschieben kann.
-  const headerSearch =
-    headerSlot && !editing && columns >= 3
-      ? widgets.find((w) => w.type === "search" && w.config.inHeader)
-      : undefined;
-  const gridWidgets = widgets.filter((w) => w !== headerSearch);
-
   // Reihenfolge zeilenweise auf die Spalten verteilen: 1 2 3 / 4 5 6 / …
   const cols: Widget[][] = Array.from({ length: columns }, () => []);
-  gridWidgets.forEach((w, i) => cols[i % columns]!.push(w));
+  widgets.forEach((w, i) => cols[i % columns]!.push(w));
 
   return (
     <>
-      {headerSearch?.type === "search" && createPortal(<SearchWidget widget={headerSearch} />, headerSlot!)}
       {editing && (
         <div className="add-bar">
           <span>Add widget:</span>
@@ -292,8 +274,6 @@ function renderWidget(w: Widget, editing: boolean, canDrag: boolean, actions: Wi
           onSave={(text) => actions.update(w.id, { config: { text } })}
         />
       );
-    case "search":
-      return <SearchWidget widget={w} />;
     case "weather":
       return <WeatherWidget widget={w} />;
     case "news":
@@ -323,21 +303,4 @@ function useColumns() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
   return columns;
-}
-
-/** Taste "/" setzt den Cursor ins (erste) Suchfeld (F-SRCH-02). */
-function useSearchShortcut() {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (e.key !== "/" || target.closest("input, textarea, select, [contenteditable]")) return;
-      const input = document.querySelector<HTMLInputElement>("input[data-search]");
-      if (input) {
-        e.preventDefault();
-        input.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 }

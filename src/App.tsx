@@ -3,6 +3,7 @@ import type { Page as PageInfo } from "../shared/widgets";
 import { AccountSettings } from "./AccountSettings";
 import { api, ApiError, errorMessage, type User } from "./api";
 import { Appearance } from "./Appearance";
+import { HeaderSearch, SearchSettings } from "./HeaderSearch";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
 import { Icon } from "./icons";
 import { Page, WidgetDnd } from "./page/Page";
@@ -59,7 +60,6 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
   // ToDo-Ansicht statt einer Seite (/?view=todo)
   const [todo, setTodo] = useState(todoParam);
   const [created, setCreated] = useState<string | null>(null);
-  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     api<{ pages: PageInfo[] }>("/pages")
@@ -136,7 +136,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
               onAdd={addPage}
             />
           )}
-          <div className="header-slot" ref={setHeaderSlot} />
+          {user.searchEngine && view !== "settings" && <HeaderSearch engine={user.searchEngine} />}
           <div className="topbar">
             {view !== "settings" && !todo && (
               <button
@@ -170,6 +170,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
         {view === "settings" ? (
           <div className="settings">
             <Appearance user={user} onChange={props.onUserChange} />
+            <SearchSettings user={user} onChange={props.onUserChange} />
             <AccountSettings email={user.email} onDeleted={props.onSignedOut} />
           </div>
         ) : todo ? (
@@ -198,7 +199,6 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
                 key={current.id}
                 pageId={current.id}
                 editing={view === "edit"}
-                headerSlot={headerSlot}
               />
             </>
           )

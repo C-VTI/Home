@@ -1,11 +1,13 @@
-import type { Theme } from "../shared/widgets";
+import type { SearchEngine, Theme } from "../shared/widgets";
 
-export type { Theme };
+export type { SearchEngine, Theme };
 
 export type User = {
   id: string;
   email: string;
   theme: Theme;
+  /** Suchmaschine der Kopfzeile oder null = keine Suche */
+  searchEngine: SearchEngine | null;
   /** Version des Hintergrundbilds (Zeitstempel) oder null = keins */
   background: number | null;
 };

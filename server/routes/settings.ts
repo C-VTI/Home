@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
-import { themes } from "../../shared/widgets";
+import { searchEngineIds, themes } from "../../shared/widgets";
 import { backgrounds, users } from "../db/schema";
 import type { AppEnv } from "../env";
 import { requireUser } from "../lib/session";
@@ -15,15 +15,24 @@ const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 export const settingsRoutes = new Hono<AppEnv>()
   .use(requireUser)
 
-  /** Theme wählen (F-UI-01). */
-  .patch("/", json(z.object({ theme: z.enum(themes) })), async (c) => {
-    const [user] = await c.var.db
-      .update(users)
-      .set({ theme: c.req.valid("json").theme })
-      .where(eq(users.id, c.var.user.id))
-      .returning();
-    return c.json({ user: await userPayload(c.var.db, user!) });
-  })
+  /** Theme (F-UI-01) und Suchmaschine der Kopfzeile (F-SRCH-01, null = keine Suche) ändern. */
+  .patch(
+    "/",
+    json(
+      z
+        .object({ theme: z.enum(themes), searchEngine: z.enum(searchEngineIds).nullable() })
+        .partial()
+        .refine((v) => Object.keys(v).length > 0),
+    ),
+    async (c) => {
+      const [user] = await c.var.db
+        .update(users)
+        .set(c.req.valid("json"))
+        .where(eq(users.id, c.var.user.id))
+        .returning();
+      return c.json({ user: await userPayload(c.var.db, user!) });
+    },
+  )
 
   /** Hintergrundbild hochladen (F-UI-02). Body = das Bild selbst. */
   .put("/background", async (c) => {

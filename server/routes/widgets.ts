@@ -22,10 +22,6 @@ const httpUrl = z.url({ protocol: /^https?$/ }).max(2000);
 const configSchemas: { [K in WidgetType]: z.ZodType } = {
   bookmarks: z.object({}),
   notes: z.object({ text: z.string().max(20_000) }),
-  search: z.object({
-    engine: z.enum(["google", "duckduckgo", "startpage"]),
-    inHeader: z.boolean().optional(),
-  }),
   weather: z.object({
     place: z.string().max(200).nullable(),
     latitude: z.number().min(-90).max(90).nullable(),

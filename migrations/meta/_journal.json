@@ -29,6 +29,13 @@
       "when": 1796325075030,
       "tag": "0003_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797497190831,
+      "tag": "0004_header_search",
+      "breakpoints": true
     }
   ]
 }

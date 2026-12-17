@@ -1,7 +1,5 @@
 import { type FormEvent, useState } from "react";
 import {
-  type SearchEngine,
-  searchEngines,
   type Size,
   sizedTypes,
   type Widget,
@@ -138,33 +136,6 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
             ))}
           </div>
         </fieldset>
-      )}
-
-      {widget.type === "search" && (
-        <>
-          <label>
-            Search engine
-            <select
-              value={(config as WidgetConfig["search"]).engine}
-              onChange={(e) => setConfig({ ...(config as WidgetConfig["search"]), engine: e.target.value as SearchEngine })}
-            >
-              {Object.entries(searchEngines).map(([key, engine]) => (
-                <option key={key} value={key}>
-                  {engine.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={(config as WidgetConfig["search"]).inHeader ?? false}
-              onChange={(e) => setConfig({ ...(config as WidgetConfig["search"]), inHeader: e.target.checked })}
-            />
-            Show in the top bar on large screens
-          </label>
-          <p className="hint">While editing, the search stays here so you can change it.</p>
-        </>
       )}
 
       {widget.type === "news" && (

@@ -1,16 +1,12 @@
 /** Typen für Widgets, gemeinsam für Frontend und API. */
 
-export const widgetTypes = ["bookmarks", "notes", "search", "weather", "news", "calendar", "tasks", "birthdays"] as const;
+export const widgetTypes = ["bookmarks", "notes", "weather", "news", "calendar", "tasks", "birthdays"] as const;
 export type WidgetType = (typeof widgetTypes)[number];
-
-export type SearchEngine = "google" | "duckduckgo" | "startpage";
 
 /** Einstellungen pro Widget-Typ (Spalte widgets.config). */
 export type WidgetConfig = {
   bookmarks: Record<string, never>;
   notes: { text: string };
-  /** inHeader: auf grossen Bildschirmen in der Kopfzeile statt im Raster. */
-  search: { engine: SearchEngine; inHeader?: boolean };
   weather: { place: string | null; latitude: number | null; longitude: number | null };
   news: { feedUrl: string };
   /** url: ICS-Adresse (https:// oder webcal://), leer = noch nicht eingerichtet. count: Anzahl Termine. */
@@ -24,7 +20,6 @@ export type WidgetConfig = {
 export const widgetDefaults: { [K in WidgetType]: { title: string; config: WidgetConfig[K] } } = {
   bookmarks: { title: "Bookmarks", config: {} },
   notes: { title: "Notes", config: { text: "" } },
-  search: { title: "Search", config: { engine: "google" } },
   weather: { title: "Weather", config: { place: null, latitude: null, longitude: null } },
   news: { title: "News", config: { feedUrl: "https://www.srf.ch/news/bnf/rss/1646" } },
   calendar: { title: "Calendar", config: { url: "", count: 5 } },
@@ -34,6 +29,10 @@ export const widgetDefaults: { [K in WidgetType]: { title: string; config: Widge
 
 /** Nur diese Typen haben eine wählbare Grösse; die anderen passen sich dem Inhalt an. */
 export const sizedTypes: readonly WidgetType[] = ["weather", "news"];
+
+/** Suchmaschinen für die Suche in der Kopfzeile (F-SRCH-01). */
+export const searchEngineIds = ["google", "duckduckgo", "startpage"] as const;
+export type SearchEngine = (typeof searchEngineIds)[number];
 
 export const searchEngines: Record<SearchEngine, { name: string; url: string }> = {
   google: { name: "Google", url: "https://www.google.com/search?q=" },

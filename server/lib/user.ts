@@ -13,6 +13,7 @@ export async function userPayload(db: Db, user: User) {
     id: user.id,
     email: user.email,
     theme: user.theme,
+    searchEngine: user.searchEngine,
     background: bg ? bg.updatedAt.getTime() : null,
   };
 }
