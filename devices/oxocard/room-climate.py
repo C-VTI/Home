@@ -9,8 +9,6 @@
 
 API_URL = "https://home.vti.earth/api/climate/readings"
 SENSOR_KEY = "hk_HIER_DEN_SCHLUESSEL_EINTRAGEN"
-SEND_EVERY = 300        # Sekunden (5 Minuten)
-FIRST_SEND_AFTER = 60   # Sekunden nach dem Start: CO2-Sensor erst einschwingen lassen
 
 setPrecision(1)
 setTimeZone("CET-1CEST,M3.5.0,M10.5.0/3")
@@ -21,8 +19,10 @@ ppmMin:int
 temp:float
 humidity:float
 
-startedAt:long = 0
-lastSentAt:long = 0
+# Zählt die Durchläufe von onDraw() (je etwa 1 Sekunde). Gesendet wird bei 300, also etwa alle
+# 5 Minuten. Start bei 240: die erste Messung geht nach etwa 1 Minute raus, wenn der CO2-Sensor
+# eingeschwungen ist.
+loops:int = 240
 headersSet:int = 0
 sendStatus = ""
 
@@ -79,13 +79,9 @@ def sendReading():
         sendStatus = "send failed"
 
 def sendWhenDue():
-    now = getEpoch()
-    if startedAt == 0:
-        startedAt = now
-    if now - startedAt < FIRST_SEND_AFTER:
-        return
-    if (lastSentAt == 0) or (now - lastSentAt >= SEND_EVERY):
-        lastSentAt = now
+    loops++
+    if loops >= 300:
+        loops = 0
         sendReading()
 
 # CO2-Stufen wie in Home: bis 550 ausgezeichnet, bis 1000 gut, bis 1600 lüften, darüber schlecht.
