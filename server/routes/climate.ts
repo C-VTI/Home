@@ -17,6 +17,9 @@ import { json, query } from "../lib/validate";
 /** Messungen, die so kurz nach der letzten eintreffen, werden abgelehnt (z. B. ein Programm in einer Schleife). */
 const MIN_GAP_S = 60;
 
+/** Zeitraum des Verlaufs: 6, 24 oder 168 Stunden. */
+const hours = z.coerce.number().refine((h) => (climateHours as readonly number[]).includes(h));
+
 const sensorName = z.object({ name: z.string().trim().min(1).max(40) });
 
 /** Was eine Oxocard schickt; jeder Wert ist optional, aber mindestens einer muss da sein. */
@@ -154,64 +157,68 @@ export const climateRoutes = new Hono<AppEnv>()
    * Verlauf eines Sensors (F-CLIM-03): ?sensor=<id>&hours=6|24|168. Bis 24 h die einzelnen
    * Messungen, darüber Stundenmittel – gerechnet in SQLite, nicht im Worker (CPU-Limit, O-02).
    */
-  .get(
-    "/",
-    requireUser,
-    query(
-      z.object({
-        sensor: z.string(),
-        hours: z.coerce
-          .number()
-          .refine((h) => (climateHours as readonly number[]).includes(h)),
-      }),
-    ),
-    async (c) => {
-      const { sensor: sensorId, hours } = c.req.valid("query");
-      const sensor = await ownedSensor(c.var.db, c.var.user.id, sensorId);
-      if (!sensor) return c.json({ error: "not_found" }, 404);
+  .get("/", requireUser, query(z.object({ sensor: z.string(), hours })), async (c) => {
+    const { sensor: sensorId, hours } = c.req.valid("query");
+    const sensor = await ownedSensor(c.var.db, c.var.user.id, sensorId);
+    if (!sensor) return c.json({ error: "not_found" }, 404);
+    return c.json(await climateData(c.var.db, sensor, hours));
+  })
 
-      const since = new Date(Date.now() - hours * 3600 * 1000);
-      const inRange = and(eq(climateReadings.sensorId, sensor.id), gte(climateReadings.measuredAt, since));
-      const hourly = hours > 24;
-      const step = hourly ? 3600 : READING_INTERVAL_S;
+  /**
+   * Derselbe Verlauf ohne Anmeldung (F-CLIM-04), z. B. für den Familienkalender auf dem
+   * E-Ink-Display: /api/climate/public/<sensor-id>?hours=24. Die Sensor-ID ist der Zugang.
+   */
+  .get("/public/:id", query(z.object({ hours })), async (c) => {
+    const sensor = await c.var.db.select().from(sensors).where(eq(sensors.id, c.req.param("id"))).get();
+    if (!sensor) return c.json({ error: "not_found" }, 404);
+    return c.json(await climateData(c.var.db, sensor, c.req.valid("query").hours));
+  });
 
-      const [latest, points] = await Promise.all([
-        c.var.db
+async function climateData(
+  db: Db,
+  sensor: { id: string; name: string },
+  hours: number,
+): Promise<ClimateData> {
+  const since = new Date(Date.now() - hours * 3600 * 1000);
+  const inRange = and(eq(climateReadings.sensorId, sensor.id), gte(climateReadings.measuredAt, since));
+  const hourly = hours > 24;
+  const step = hourly ? 3600 : READING_INTERVAL_S;
+
+  const [latest, points] = await Promise.all([
+    db
+      .select()
+      .from(climateReadings)
+      .where(eq(climateReadings.sensorId, sensor.id))
+      .orderBy(desc(climateReadings.measuredAt))
+      .limit(1)
+      .get(),
+    hourly
+      ? db
+          .select({
+            t: sql<number>`(${climateReadings.measuredAt} / 3600) * 3600`,
+            co2: sql<number | null>`round(avg(${climateReadings.co2}))`,
+            temperature: sql<number | null>`round(avg(${climateReadings.temperature}), 1)`,
+            humidity: sql<number | null>`round(avg(${climateReadings.humidity}), 1)`,
+          })
+          .from(climateReadings)
+          .where(inRange)
+          .groupBy(sql`${climateReadings.measuredAt} / 3600`)
+          .orderBy(sql`1`)
+      : db
           .select()
           .from(climateReadings)
-          .where(eq(climateReadings.sensorId, sensor.id))
-          .orderBy(desc(climateReadings.measuredAt))
-          .limit(1)
-          .get(),
-        hourly
-          ? c.var.db
-              .select({
-                t: sql<number>`(${climateReadings.measuredAt} / 3600) * 3600`,
-                co2: sql<number | null>`round(avg(${climateReadings.co2}))`,
-                temperature: sql<number | null>`round(avg(${climateReadings.temperature}), 1)`,
-                humidity: sql<number | null>`round(avg(${climateReadings.humidity}), 1)`,
-              })
-              .from(climateReadings)
-              .where(inRange)
-              .groupBy(sql`${climateReadings.measuredAt} / 3600`)
-              .orderBy(sql`1`)
-          : c.var.db
-              .select()
-              .from(climateReadings)
-              .where(inRange)
-              .orderBy(asc(climateReadings.measuredAt))
-              .then((rows) => rows.map(toPoint)),
-      ]);
+          .where(inRange)
+          .orderBy(asc(climateReadings.measuredAt))
+          .then((rows) => rows.map(toPoint)),
+  ]);
 
-      const data: ClimateData = {
-        sensor: { id: sensor.id, name: sensor.name },
-        latest: latest ? toPoint(latest) : null,
-        points,
-        step,
-      };
-      return c.json(data);
-    },
-  );
+  return {
+    sensor: { id: sensor.id, name: sensor.name },
+    latest: latest ? toPoint(latest) : null,
+    points,
+    step,
+  };
+}
 
 function toPoint(row: typeof climateReadings.$inferSelect): ClimatePoint {
   return {
