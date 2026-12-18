@@ -1,6 +1,6 @@
 # Anforderungen – Browser-Startseite „Home"
 
-Status: **Version 1 umgesetzt, ToDo ergänzt** · Stand: 03.12.2026
+Status: **Version 1 umgesetzt, ToDo und Raumklima ergänzt** · Stand: 18.12.2026
 
 Priorität: **M** = Muss · **S** = Soll · **Später** = nicht in der ersten Version
 

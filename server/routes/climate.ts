@@ -18,7 +18,7 @@ import { json, query } from "../lib/validate";
 const MIN_GAP_S = 60;
 
 /** Zeitraum des Verlaufs: 6, 24 oder 168 Stunden. */
-const hours = z.coerce.number().refine((h) => (climateHours as readonly number[]).includes(h));
+const hoursParam = z.coerce.number().refine((h) => (climateHours as readonly number[]).includes(h));
 
 const sensorName = z.object({ name: z.string().trim().min(1).max(40) });
 
@@ -157,7 +157,7 @@ export const climateRoutes = new Hono<AppEnv>()
    * Verlauf eines Sensors (F-CLIM-03): ?sensor=<id>&hours=6|24|168. Bis 24 h die einzelnen
    * Messungen, darüber Stundenmittel – gerechnet in SQLite, nicht im Worker (CPU-Limit, O-02).
    */
-  .get("/", requireUser, query(z.object({ sensor: z.string(), hours })), async (c) => {
+  .get("/", requireUser, query(z.object({ sensor: z.string(), hours: hoursParam })), async (c) => {
     const { sensor: sensorId, hours } = c.req.valid("query");
     const sensor = await ownedSensor(c.var.db, c.var.user.id, sensorId);
     if (!sensor) return c.json({ error: "not_found" }, 404);
@@ -168,7 +168,7 @@ export const climateRoutes = new Hono<AppEnv>()
    * Derselbe Verlauf ohne Anmeldung (F-CLIM-04), z. B. für den Familienkalender auf dem
    * E-Ink-Display: /api/climate/public/<sensor-id>?hours=24. Die Sensor-ID ist der Zugang.
    */
-  .get("/public/:id", query(z.object({ hours })), async (c) => {
+  .get("/public/:id", query(z.object({ hours: hoursParam })), async (c) => {
     const sensor = await c.var.db.select().from(sensors).where(eq(sensors.id, c.req.param("id"))).get();
     if (!sensor) return c.json({ error: "not_found" }, 404);
     return c.json(await climateData(c.var.db, sensor, c.req.valid("query").hours));
