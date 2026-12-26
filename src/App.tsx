@@ -142,10 +142,13 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
           <div className="topbar">
             {view !== "settings" && !todo && (
               <button
-                className={view === "edit" ? "" : "secondary"}
+                className={view === "edit" ? "icon-button active" : "icon-button"}
+                title={view === "edit" ? "Done" : "Edit page"}
+                aria-label={view === "edit" ? "Done" : "Edit page"}
+                aria-pressed={view === "edit"}
                 onClick={() => setView(view === "edit" ? "page" : "edit")}
               >
-                {view === "edit" ? "Done" : "Edit"}
+                <Icon name={view === "edit" ? "done" : "edit"} />
               </button>
             )}
             <button

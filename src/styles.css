@@ -307,6 +307,14 @@ form {
   opacity: 1;
 }
 
+/* Bearbeiten-Modus aktiv: Häkchen auf Akzentfarbe */
+.topbar .icon-button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 999px;
+  opacity: 1;
+}
+
 .empty {
   text-align: center;
   color: var(--muted);
@@ -451,6 +459,7 @@ button.secondary {
 }
 
 [data-theme="terminal"] .topbar,
+[data-theme="terminal"] .topbar .icon-button.active,
 [data-theme="terminal"] .page-tabs,
 [data-theme="terminal"] .page-tabs a,
 [data-theme="terminal"] .header-search input {
