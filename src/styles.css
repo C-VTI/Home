@@ -2279,7 +2279,7 @@ input[aria-invalid="true"] {
 }
 
 .task-list.compact .task-row {
-  padding: 6px 0;
+  padding-block: 6px; /* nur oben/unten: links bleibt Platz für den Fälligkeitsbalken */
 }
 
 .tasks-more {

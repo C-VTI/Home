@@ -152,9 +152,10 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
               </button>
             )}
             <button
-              className="icon-button"
+              className={view === "settings" ? "icon-button active" : "icon-button"}
               title={view === "settings" ? "Back to page" : "Settings"}
               aria-label={view === "settings" ? "Back to page" : "Settings"}
+              aria-pressed={view === "settings"}
               onClick={() => setView(view === "settings" ? "page" : "settings")}
             >
               <Icon name={view === "settings" ? "close" : "settings"} />
