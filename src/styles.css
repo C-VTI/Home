@@ -254,14 +254,16 @@ form {
   display: grid;
 }
 
-/* Suche fest in der Mitte, damit sie nicht springt, wenn Tabs oder Menü (Bearbeiten) breiter werden */
-@media (min-width: 1100px) {
+/* Ab 900px eine Zeile: Tabs und Menü behalten ihre volle Breite, die Suche nimmt den Platz dazwischen
+   (höchstens 640px, mittig darin) und wird bis auf 300px schmaler. Erst dann scrollen die Tabs. */
+@media (min-width: 900px) {
   .header:has(.header-search) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 640px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, max-content) minmax(300px, 1fr) max-content;
   }
 
   .header:has(.header-search) .page-tabs {
+    grid-column: 1;
     justify-self: start;
   }
 
@@ -272,13 +274,14 @@ form {
 
   .header-search {
     grid-column: 2;
-    max-width: none;
+    width: 100%;
+    justify-self: center;
     margin: 0;
   }
 }
 
 /* Bei weniger Platz eine eigene Zeile über die volle Breite, unter Tabs und Menü */
-@media (max-width: 1099px) {
+@media (max-width: 899px) {
   .header-search {
     order: 1;
     flex-basis: 100%;
