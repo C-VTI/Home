@@ -1348,6 +1348,23 @@ input[type="range"] {
   background-position: center;
 }
 
+/* Hintergrundvideo: füllt den Bildschirm wie das Bild */
+video.backdrop {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* iOS im Stromsparmodus spielt nicht von selbst ab: Vorschaubild ohne Play-Knopf zeigen */
+video.backdrop::-webkit-media-controls-start-playback-button {
+  display: none;
+}
+
+.background-picker {
+  display: grid;
+  gap: 12px;
+}
+
 .background-preview {
   display: block;
   width: 100%;

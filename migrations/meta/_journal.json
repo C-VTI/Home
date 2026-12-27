@@ -50,6 +50,13 @@
       "when": 1798375895729,
       "tag": "0006_zettel",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798380407684,
+      "tag": "0007_background_mode",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,7 @@ export async function userPayload(db: Db, user: User) {
     email: user.email,
     theme: user.theme,
     searchEngine: user.searchEngine,
+    backgroundMode: user.backgroundMode,
     background: bg ? bg.updatedAt.getTime() : null,
   };
 }

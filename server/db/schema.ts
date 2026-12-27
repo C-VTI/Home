@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { searchEngineIds, themes, widgetTypes } from "../../shared/widgets";
+import { backgroundModes, searchEngineIds, themes, widgetTypes } from "../../shared/widgets";
 
 const id = () => text("id").primaryKey();
 const createdAt = () =>
@@ -16,6 +16,8 @@ export const users = sqliteTable("users", {
   theme: text("theme", { enum: themes }).notNull().default("dark"),
   /** Suche in der Kopfzeile (F-SRCH-01). null = ausgeschaltet. */
   searchEngine: text("search_engine", { enum: searchEngineIds }).default("google"),
+  /** Hintergrund (F-UI-02). Das eigene Bild bleibt auch bei "video" gespeichert. */
+  backgroundMode: text("background_mode", { enum: backgroundModes }).notNull().default("image"),
   createdAt: createdAt(),
 });
 

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
-import { searchEngineIds, themes } from "../../shared/widgets";
+import { backgroundModes, searchEngineIds, themes } from "../../shared/widgets";
 import { backgrounds, users } from "../db/schema";
 import type { AppEnv } from "../env";
 import { requireUser } from "../lib/session";
@@ -15,12 +15,16 @@ export const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 export const settingsRoutes = new Hono<AppEnv>()
   .use(requireUser)
 
-  /** Theme (F-UI-01) und Suchmaschine der Kopfzeile (F-SRCH-01, null = keine Suche) ändern. */
+  /** Theme (F-UI-01), Suchmaschine der Kopfzeile (F-SRCH-01, null = keine Suche) und Art des Hintergrunds (F-UI-02) ändern. */
   .patch(
     "/",
     json(
       z
-        .object({ theme: z.enum(themes), searchEngine: z.enum(searchEngineIds).nullable() })
+        .object({
+          theme: z.enum(themes),
+          searchEngine: z.enum(searchEngineIds).nullable(),
+          backgroundMode: z.enum(backgroundModes),
+        })
         .partial()
         .refine((v) => Object.keys(v).length > 0),
     ),

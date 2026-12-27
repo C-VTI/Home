@@ -53,6 +53,10 @@ export type Size = "S" | "M" | "L";
 export const themes = ["light", "dark", "terminal", "winter"] as const;
 export type Theme = (typeof themes)[number];
 
+/** Hintergrund (F-UI-02): eigenes Bild oder ein zufälliges Video aus der Bibliothek. */
+export const backgroundModes = ["image", "video"] as const;
+export type BackgroundMode = (typeof backgroundModes)[number];
+
 /** Icon-Bibliotheken für Bookmarks (F-BM-05). */
 export const iconSets = ["dashboard", "lucide"] as const;
 export type IconSet = (typeof iconSets)[number];

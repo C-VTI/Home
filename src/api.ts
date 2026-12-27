@@ -1,4 +1,4 @@
-import type { SearchEngine, Theme } from "../shared/widgets";
+import type { BackgroundMode, SearchEngine, Theme } from "../shared/widgets";
 
 export type { SearchEngine, Theme };
 
@@ -8,7 +8,8 @@ export type User = {
   theme: Theme;
   /** Suchmaschine der Kopfzeile oder null = keine Suche */
   searchEngine: SearchEngine | null;
-  /** Version des Hintergrundbilds (Zeitstempel) oder null = keins */
+  backgroundMode: BackgroundMode;
+  /** Version des eigenen Hintergrundbilds (Zeitstempel) oder null = keins; auch gesetzt, wenn Videos gewählt sind */
   background: number | null;
 };
 

@@ -130,7 +130,7 @@ Das Programm für die Oxocard liegt in `devices/oxocard/room-climate.py` (NanoPy
 | ID | Anforderung | Prio |
 |----|-------------|------|
 | F-UI-01 | Drei Themes zur Auswahl: **Light**, **Dark** und **Terminal** (grün auf schwarz, Monospace, darf nerdy sein – z. B. Prompt-Titel, blinkender Cursor). Das Theme wird manuell gewählt, nicht automatisch aus der System-Einstellung. Dark und Terminal ignorieren Widget-Farben. Zusätzlich (Test): **Winter** mit fallenden Schneeflocken und Eiszapfen. | S |
-| F-UI-02 | Ein eigenes Hintergrundbild hochladen. | S |
+| F-UI-02 | Als Hintergrund ein eigenes Bild hochladen oder zufällige Landschaftsvideos wählen (ohne Ton, bei jedem Öffnen ein anderes). Beim Wechsel zu den Videos bleibt das Bild gespeichert. Wer im System „Bewegung reduzieren“ eingestellt hat, sieht nur das Vorschaubild des Videos. | S |
 | F-UI-03 | Die Oberfläche ist auf Englisch. | M |
 | F-UI-04 | Die Einstellungen sind in Bereiche geteilt (Appearance, Search, Sensors, Zettel, Backup, Account); angezeigt wird nur der gewählte. Navigation rechts, auf schmalen Bildschirmen oben. | S |
 
@@ -138,7 +138,7 @@ Das Programm für die Oxocard liegt in `devices/oxocard/room-climate.py` (NanoPy
 
 | ID | Anforderung | Prio |
 |----|-------------|------|
-| F-BAK-01 | In den Einstellungen alles eines Kontos als JSON-Datei herunterladen: Seiten, Widgets, Bookmarks, alle Tasks (auch erledigte), Theme, Suche und Hintergrundbild (als Base64). Ohne E-Mail, Passwort und Sitzungen; ohne interne IDs; ohne Sensoren und Messungen (zu gross, Schlüssel nicht übertragbar) und ohne die Verbindung zu Zettel – ein Restore lässt sie unverändert. Ein Hinweis warnt, dass die Datei private Links (z. B. Kalender-Adressen) enthält. | S |
+| F-BAK-01 | In den Einstellungen alles eines Kontos als JSON-Datei herunterladen: Seiten, Widgets, Bookmarks, alle Tasks (auch erledigte), Theme, Suche, Art des Hintergrunds und Hintergrundbild (als Base64). Ohne E-Mail, Passwort und Sitzungen; ohne interne IDs; ohne Sensoren und Messungen (zu gross, Schlüssel nicht übertragbar) und ohne die Verbindung zu Zettel – ein Restore lässt sie unverändert. Ein Hinweis warnt, dass die Datei private Links (z. B. Kalender-Adressen) enthält. | S |
 | F-BAK-02 | Eine solche Datei wieder einspielen, auch in ein anderes Konto. Sie **ersetzt** alles (nach Rückfrage), nichts wird zusammengeführt. Die Datei wird vollständig geprüft, bevor etwas gelöscht wird; das Ersetzen läuft als eine Transaktion. Die Datei trägt eine Formatversion, damit spätere Versionen ältere Dateien umwandeln können. | S |
 
 ### 2.9 Website-Watcher

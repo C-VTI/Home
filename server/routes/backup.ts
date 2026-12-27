@@ -4,7 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { type Backup, BACKUP_APP, BACKUP_VERSION, type BackupWidget } from "../../shared/backup";
 import { normalizeTags } from "../../shared/tasks";
-import { searchEngineIds, sizedTypes, slugify, themes, widgetTypes } from "../../shared/widgets";
+import { backgroundModes, searchEngineIds, sizedTypes, slugify, themes, widgetTypes } from "../../shared/widgets";
 import { backgrounds, bookmarks, pages, tasks, users, widgets } from "../db/schema";
 import type { AppEnv } from "../env";
 import { requireUser } from "../lib/session";
@@ -44,6 +44,8 @@ const backupSchema = z.object({
   settings: z.object({
     theme: z.enum(themes),
     searchEngine: z.enum(searchEngineIds).nullable(),
+    // Fehlt in Backups von vor den Hintergrundvideos
+    backgroundMode: z.enum(backgroundModes).default("image"),
   }),
   background: z
     .object({
@@ -131,7 +133,7 @@ export const backupRoutes = new Hono<AppEnv>()
       app: BACKUP_APP,
       version: BACKUP_VERSION,
       exportedAt: new Date().toISOString(),
-      settings: { theme: user.theme, searchEngine: user.searchEngine },
+      settings: { theme: user.theme, searchEngine: user.searchEngine, backgroundMode: user.backgroundMode },
       background: bg ? { contentType: bg.contentType, data: bg.data } : null,
       pages: pageRows.map((p) => ({
         name: p.name,

@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `background_mode` text DEFAULT 'image' NOT NULL;

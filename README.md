@@ -17,6 +17,7 @@ Adresse: https://home.vti.earth
 | Cron-Jobs | Cloudflare Worker (später, für den Website-Watcher) |
 | Datenbank | Cloudflare D1 mit Drizzle |
 | Hintergrundbild | In D1 gespeichert (im Browser verkleinert) |
+| Hintergrundvideos | Bibliothek mit 450 Videos in `src/backgroundVideos.json`; der Browser lädt sie direkt von vid.usedelight.com |
 | E-Mail | Resend |
 | Wetter | Open-Meteo, direkt aus dem Browser abgefragt |
 | News, Kalender | Von der API abgerufen und 15 Minuten in D1 zwischengespeichert; Kalender (ICS) werden im Browser ausgewertet |

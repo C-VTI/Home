@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { BackgroundMode } from "../shared/widgets";
 import { api, ApiError, errorMessage, type Theme, type User } from "./api";
 import { backgroundUrl } from "./theme";
 
@@ -9,7 +10,7 @@ const themes: { id: Theme; name: string; description: string }[] = [
   { id: "winter", name: "Winter", description: "Snow and icicles" },
 ];
 
-/** Theme und Hintergrundbild (F-UI-01, F-UI-02). */
+/** Theme und Hintergrund (F-UI-01, F-UI-02). */
 export function Appearance({ user, onChange }: { user: User; onChange: (user: User) => void }) {
   return (
     <section className="settings-group">
@@ -58,7 +59,59 @@ function ThemePicker({ user, onChange }: { user: User; onChange: (user: User) =>
   );
 }
 
+const backgroundModes: { id: BackgroundMode; name: string }[] = [
+  { id: "image", name: "My image" },
+  { id: "video", name: "Random video" },
+];
+
+/** Eigenes Bild oder zufälliges Video. Das Bild bleibt gespeichert, wenn Videos gewählt sind. */
 function BackgroundPicker({ user, onChange }: { user: User; onChange: (user: User) => void }) {
+  const [error, setError] = useState<string | null>(null);
+
+  async function choose(backgroundMode: BackgroundMode) {
+    setError(null);
+    const previous = user;
+    onChange({ ...user, backgroundMode }); // sofort anzeigen
+    try {
+      const r = await api<{ user: User }>("/settings", { backgroundMode }, "PATCH");
+      onChange(r.user);
+    } catch (err) {
+      onChange(previous);
+      setError(errorMessage(err));
+    }
+  }
+
+  return (
+    <div className="background-picker">
+      <h3>Background</h3>
+      <div className="segmented" role="group" aria-label="Background">
+        {backgroundModes.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className={m.id === user.backgroundMode ? "selected" : ""}
+            aria-pressed={m.id === user.backgroundMode}
+            onClick={() => choose(m.id)}
+          >
+            {m.name}
+          </button>
+        ))}
+      </div>
+      {error && <p className="error">{error}</p>}
+      {user.backgroundMode === "image" ? (
+        <ImagePicker user={user} onChange={onChange} />
+      ) : (
+        <p className="hint">
+          Shows a different landscape video each time you open Home. The videos are loaded from vid.usedelight.com.
+          {user.background && " Your own image is kept."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Das eigene Bild: hochladen, ersetzen, entfernen. */
+function ImagePicker({ user, onChange }: { user: User; onChange: (user: User) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,7 +144,6 @@ function BackgroundPicker({ user, onChange }: { user: User; onChange: (user: Use
 
   return (
     <div>
-      <h3>Background image</h3>
       {user.background && (
         <img className="background-preview" src={backgroundUrl(user.background)} alt="Current background" />
       )}

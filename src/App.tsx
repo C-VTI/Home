@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Page as PageInfo } from "../shared/widgets";
 import { api, ApiError, errorMessage, type User } from "./api";
+import { Background } from "./Background";
 import { HeaderSearch } from "./HeaderSearch";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
 import { Icon } from "./icons";
@@ -8,7 +9,7 @@ import { Page, WidgetDnd } from "./page/Page";
 import { PageBar, pageHref, PageTabs, todoTabHref } from "./page/PageTabs";
 import { Settings } from "./Settings";
 import { Snowfall } from "./Snowfall";
-import { applyTheme, backgroundUrl } from "./theme";
+import { applyTheme } from "./theme";
 import { TodoView } from "./todo/TodoView";
 import { zettelResult } from "./ZettelSettings";
 
@@ -122,9 +123,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
   // Ein Drag-&-Drop-Bereich für Seiten-Tabs und Seite: Widgets lassen sich auf den Tab einer anderen Seite ziehen.
   return (
     <WidgetDnd>
-      {user.background && (
-        <div className="backdrop" style={{ backgroundImage: `url(${backgroundUrl(user.background)})` }} />
-      )}
+      <Background user={user} />
       {user.theme === "winter" && <Snowfall />}
       <div className="page">
         <header className="header">
