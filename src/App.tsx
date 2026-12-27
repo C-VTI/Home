@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
 import type { Page as PageInfo } from "../shared/widgets";
-import { AccountSettings } from "./AccountSettings";
 import { api, ApiError, errorMessage, type User } from "./api";
-import { Appearance } from "./Appearance";
-import { HeaderSearch, SearchSettings } from "./HeaderSearch";
+import { HeaderSearch } from "./HeaderSearch";
 import { AuthPage, SetPasswordPage } from "./auth/AuthPage";
-import { BackupSettings } from "./BackupSettings";
 import { Icon } from "./icons";
 import { Page, WidgetDnd } from "./page/Page";
 import { PageBar, pageHref, PageTabs, todoTabHref } from "./page/PageTabs";
-import { SensorSettings } from "./SensorSettings";
+import { Settings } from "./Settings";
 import { Snowfall } from "./Snowfall";
 import { applyTheme, backgroundUrl } from "./theme";
 import { TodoView } from "./todo/TodoView";
-import { ZettelSettings, zettelResult } from "./ZettelSettings";
+import { zettelResult } from "./ZettelSettings";
 
 /** Links aus E-Mails: /verify?token=… und /reset?token=… */
 function emailLink() {
@@ -178,14 +175,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
           </div>
         </header>
         {view === "settings" ? (
-          <div className="settings">
-            <Appearance user={user} onChange={props.onUserChange} />
-            <SearchSettings user={user} onChange={props.onUserChange} />
-            <SensorSettings />
-            <ZettelSettings />
-            <BackupSettings />
-            <AccountSettings email={user.email} onDeleted={props.onSignedOut} />
-          </div>
+          <Settings user={user} onUserChange={props.onUserChange} onSignedOut={props.onSignedOut} />
         ) : todo ? (
           <TodoView />
         ) : failed ? (

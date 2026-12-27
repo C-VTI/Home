@@ -322,10 +322,57 @@ form {
 }
 
 .settings {
-  max-width: 520px;
+  max-width: 720px;
   margin: 24px auto;
   display: grid;
-  gap: 40px;
+  gap: 16px;
+}
+
+.settings-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+.settings-nav button {
+  padding: 8px 12px;
+  background: none;
+  color: var(--fg);
+  font-weight: normal;
+  text-align: left;
+}
+
+.settings-nav button:hover {
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+.settings-nav button[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.settings-content {
+  min-width: 0;
+}
+
+@media (min-width: 700px) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr) 170px;
+    align-items: start;
+  }
+
+  .settings-nav {
+    grid-column: 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .settings-content {
+    grid-area: 1 / 1;
+  }
 }
 
 .settings-group {
@@ -1396,8 +1443,13 @@ input[type="range"] {
 
 [data-theme="terminal"] .widget,
 [data-theme="terminal"] .auth,
+[data-theme="terminal"] .settings-nav,
 [data-theme="terminal"] .settings-group {
   border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+[data-theme="terminal"] .settings-nav button {
   border-radius: 2px;
 }
 
@@ -1431,7 +1483,7 @@ input[type="range"] {
 }
 
 /* Knöpfe als [ ok ] */
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile) {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile, .settings-nav button) {
   background: transparent;
   color: var(--fg);
   border: 0; /* die eckigen Klammern sind Rahmen genug */
@@ -1439,15 +1491,15 @@ input[type="range"] {
   padding-inline: 6px;
 }
 
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile):hover:not(:disabled) {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile, .settings-nav button):hover:not(:disabled) {
   background: rgb(57 255 106 / 0.15);
 }
 
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile)::before {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile, .settings-nav button)::before {
   content: "[ ";
 }
 
-[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile)::after {
+[data-theme="terminal"] button:not(.link, .swatch, .bookmark, .icon-button, .theme-option, .chip, .icon-grid button, .task-title, .tag-chip, .tag-filter, .tag-option, .tag-chip button, .climate-tile, .settings-nav button)::after {
   content: " ]";
 }
 
@@ -1580,6 +1632,7 @@ input[type="range"] {
 /* ── Dark-Theme: schwarz-weiss ───────────────────────────── */
 [data-theme="dark"] .widget,
 [data-theme="dark"] .auth,
+[data-theme="dark"] .settings-nav,
 [data-theme="dark"] .settings-group,
 [data-theme="dark"] .topbar,
 [data-theme="dark"] .page-tabs {
@@ -2293,26 +2346,77 @@ input[aria-invalid="true"] {
   color: var(--accent);
 }
 
-/* Zettel: Artikel nach Abteilung */
+/* Zettel: eine Zeile pro Artikel, in breiten Widgets zwei Spalten */
 .zettel {
   display: grid;
-  gap: 10px;
+  gap: 6px;
 }
 
-.zettel h3 {
+.zettel ul {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  columns: 2 190px;
+  column-gap: 16px;
+}
+
+.zettel li {
+  break-inside: avoid;
+}
+
+.zettel label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 0;
+  color: var(--fg);
+  font-size: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.zettel-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap; /* lässt der Name keinen Platz, stehen Menge und Notiz darunter */
+  gap: 0 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.zettel-name {
+  overflow-wrap: break-word; /* anders als "anywhere" nur, wenn ein Wort allein zu lang ist */
+}
+
+.zettel-details {
+  flex: 1 1 3em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
-  font-weight: 600;
   color: var(--muted);
 }
 
-.zettel label.task-row {
-  cursor: pointer;
-  font-size: inherit;
+/* Ohne Maus gibt es keinen Tooltip: Notizen ganz zeigen */
+@media (hover: none) {
+  .zettel-text {
+    display: block;
+  }
+
+  .zettel-details {
+    white-space: normal;
+  }
 }
 
-.zettel .task:not(.done) .task-title:hover {
-  text-decoration: none;
+.zettel li.done .zettel-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.zettel-more {
+  justify-self: end;
+  font-size: 13px;
 }
 
 [data-theme="terminal"] .todo-panel {

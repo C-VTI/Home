@@ -113,7 +113,7 @@ Das Programm für die Oxocard liegt in `devices/oxocard/room-climate.py` (NanoPy
 |----|-------------|------|
 | F-ZET-01 | In den Einstellungen das eigene Konto der Einkaufslisten-App [Zettel](https://www.zettel-app.com) verbinden (Anmeldung bei Zettel) und wieder trennen. Die Verbindung gilt für alle Geräte. | M |
 | F-ZET-02 | Widget „Zettel“: In den Widget-Einstellungen eine Einkaufsliste wählen (ohne Checklisten). | M |
-| F-ZET-03 | Das Widget zeigt die offenen Artikel nach Abteilung, mit Menge und Notiz. Aktualisiert sich jede Minute und beim Zurückkehren zum Tab. | M |
+| F-ZET-03 | Das Widget zeigt die offenen Artikel kompakt auf je einer Zeile, sortiert nach Abteilung, mit Menge und Notiz (gekürzt; ganz und mit Abteilung im Tooltip, ohne Maus umgebrochen). Breite Widgets zeigen zwei Spalten; ab 20 Artikeln ist der Rest eingeklappt. Aktualisiert sich jede Minute und beim Zurückkehren zum Tab. | M |
 | F-ZET-04 | Artikel im Widget abhaken; 2,5 Sekunden lang per Klick rückgängig. Gilt sofort für den ganzen Haushalt. | M |
 | F-ZET-05 | Neue Artikel im Widget auf die Liste setzen. | Später |
 
@@ -132,6 +132,7 @@ Das Programm für die Oxocard liegt in `devices/oxocard/room-climate.py` (NanoPy
 | F-UI-01 | Drei Themes zur Auswahl: **Light**, **Dark** und **Terminal** (grün auf schwarz, Monospace, darf nerdy sein – z. B. Prompt-Titel, blinkender Cursor). Das Theme wird manuell gewählt, nicht automatisch aus der System-Einstellung. Dark und Terminal ignorieren Widget-Farben. Zusätzlich (Test): **Winter** mit fallenden Schneeflocken und Eiszapfen. | S |
 | F-UI-02 | Ein eigenes Hintergrundbild hochladen. | S |
 | F-UI-03 | Die Oberfläche ist auf Englisch. | M |
+| F-UI-04 | Die Einstellungen sind in Bereiche geteilt (Appearance, Search, Sensors, Zettel, Backup, Account); angezeigt wird nur der gewählte. Navigation rechts, auf schmalen Bildschirmen oben. | S |
 
 ### 2.8a Backup
 
