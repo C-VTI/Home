@@ -13,6 +13,7 @@ import { SensorSettings } from "./SensorSettings";
 import { Snowfall } from "./Snowfall";
 import { applyTheme, backgroundUrl } from "./theme";
 import { TodoView } from "./todo/TodoView";
+import { ZettelSettings, zettelResult } from "./ZettelSettings";
 
 /** Links aus E-Mails: /verify?token=… und /reset?token=… */
 function emailLink() {
@@ -55,7 +56,10 @@ export function App() {
 
 function HomePage(props: { user: User; onUserChange: (u: User) => void; onSignedOut: () => void }) {
   const { user } = props;
-  const [view, setView] = useState<"page" | "edit" | "settings">("page");
+  const [view, setView] = useState<"page" | "edit" | "settings">(() =>
+    // Rückkehr von der Anmeldung bei Zettel
+    zettelResult() ? "settings" : "page",
+  );
   const [pages, setPages] = useState<PageInfo[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [slug, setSlug] = useState(pageParam);
@@ -178,6 +182,7 @@ function HomePage(props: { user: User; onUserChange: (u: User) => void; onSigned
             <Appearance user={user} onChange={props.onUserChange} />
             <SearchSettings user={user} onChange={props.onUserChange} />
             <SensorSettings />
+            <ZettelSettings />
             <BackupSettings />
             <AccountSettings email={user.email} onDeleted={props.onSignedOut} />
           </div>

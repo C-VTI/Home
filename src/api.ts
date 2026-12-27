@@ -46,6 +46,8 @@ const messages: Record<string, string> = {
   rate_limited: "Too many attempts. Please wait a while and try again.",
   too_large: "The image is too large.",
   last_page: "You need at least one page.",
+  zettel_unavailable: "Zettel is not reachable right now. Please try again later.",
+  zettel_disconnected: "Zettel is not connected. Connect it in Settings.",
   unauthorized: "Please sign in again.",
 };
 

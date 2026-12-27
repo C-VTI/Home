@@ -8,6 +8,8 @@ export type Env = {
   MAIL_FROM: string;
   /** Ohne Key werden E-Mails nur in die Konsole geschrieben (lokale Entwicklung). */
   RESEND_API_KEY?: string;
+  /** Schlüssel für gespeicherte OAuth-Tokens (32 Byte, Base64). Ohne ihn ist Zettel nicht verfügbar. */
+  TOKEN_KEY?: string;
 };
 
 export type Db = DrizzleD1Database<typeof schema>;

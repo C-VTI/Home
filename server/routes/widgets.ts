@@ -45,6 +45,7 @@ export const configSchemas: { [K in WidgetType]: z.ZodType } = {
     sensorId: z.string().max(64).nullable(),
     hours: z.union(climateHours.map((h) => z.literal(h))),
   }),
+  zettel: z.object({ listId: z.string().max(64).nullable() }),
 };
 
 const widgetPatch = z.object({

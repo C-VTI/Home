@@ -1,7 +1,7 @@
 /** Typen für Widgets, gemeinsam für Frontend und API. */
 import type { ClimateHours } from "./climate";
 
-export const widgetTypes = ["bookmarks", "notes", "weather", "news", "calendar", "tasks", "birthdays", "climate"] as const;
+export const widgetTypes = ["bookmarks", "notes", "weather", "news", "calendar", "tasks", "birthdays", "climate", "zettel"] as const;
 export type WidgetType = (typeof widgetTypes)[number];
 
 /** Einstellungen pro Widget-Typ (Spalte widgets.config). */
@@ -18,6 +18,8 @@ export type WidgetConfig = {
   birthdays: { text: string; days: number };
   /** sensorId: null = noch keiner gewählt. hours: angezeigter Zeitraum (F-CLIM-03). */
   climate: { sensorId: string | null; hours: ClimateHours };
+  /** listId: Einkaufsliste in Zettel, null = noch keine gewählt (F-ZET-02). */
+  zettel: { listId: string | null };
 };
 
 export const widgetDefaults: { [K in WidgetType]: { title: string; config: WidgetConfig[K] } } = {
@@ -29,6 +31,7 @@ export const widgetDefaults: { [K in WidgetType]: { title: string; config: Widge
   tasks: { title: "Tasks", config: { tags: [], count: 8 } },
   birthdays: { title: "Birthdays", config: { text: "", days: 7 } },
   climate: { title: "Room climate", config: { sensorId: null, hours: 24 } },
+  zettel: { title: "Shopping list", config: { listId: null } },
 };
 
 /** Nur diese Typen haben eine wählbare Grösse; die anderen passen sich dem Inhalt an. */

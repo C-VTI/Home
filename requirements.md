@@ -107,6 +107,16 @@ Eine selbst gebaute Startseite unter `home.vti.earth`, die auf allen Geräten (M
 
 Das Programm für die Oxocard liegt in `devices/oxocard/room-climate.py` (NanoPy).
 
+### 2.6e Einkaufsliste (Zettel)
+
+| ID | Anforderung | Prio |
+|----|-------------|------|
+| F-ZET-01 | In den Einstellungen das eigene Konto der Einkaufslisten-App [Zettel](https://www.zettel-app.com) verbinden (Anmeldung bei Zettel) und wieder trennen. Die Verbindung gilt für alle Geräte. | M |
+| F-ZET-02 | Widget „Zettel“: In den Widget-Einstellungen eine Einkaufsliste wählen (ohne Checklisten). | M |
+| F-ZET-03 | Das Widget zeigt die offenen Artikel nach Abteilung, mit Menge und Notiz. Aktualisiert sich jede Minute und beim Zurückkehren zum Tab. | M |
+| F-ZET-04 | Artikel im Widget abhaken; 2,5 Sekunden lang per Klick rückgängig. Gilt sofort für den ganzen Haushalt. | M |
+| F-ZET-05 | Neue Artikel im Widget auf die Liste setzen. | Später |
+
 ### 2.7 Suche
 
 | ID | Anforderung | Prio |
@@ -127,7 +137,7 @@ Das Programm für die Oxocard liegt in `devices/oxocard/room-climate.py` (NanoPy
 
 | ID | Anforderung | Prio |
 |----|-------------|------|
-| F-BAK-01 | In den Einstellungen alles eines Kontos als JSON-Datei herunterladen: Seiten, Widgets, Bookmarks, alle Tasks (auch erledigte), Theme, Suche und Hintergrundbild (als Base64). Ohne E-Mail, Passwort und Sitzungen; ohne interne IDs; ohne Sensoren und Messungen (zu gross, Schlüssel nicht übertragbar) – ein Restore lässt sie unverändert. Ein Hinweis warnt, dass die Datei private Links (z. B. Kalender-Adressen) enthält. | S |
+| F-BAK-01 | In den Einstellungen alles eines Kontos als JSON-Datei herunterladen: Seiten, Widgets, Bookmarks, alle Tasks (auch erledigte), Theme, Suche und Hintergrundbild (als Base64). Ohne E-Mail, Passwort und Sitzungen; ohne interne IDs; ohne Sensoren und Messungen (zu gross, Schlüssel nicht übertragbar) und ohne die Verbindung zu Zettel – ein Restore lässt sie unverändert. Ein Hinweis warnt, dass die Datei private Links (z. B. Kalender-Adressen) enthält. | S |
 | F-BAK-02 | Eine solche Datei wieder einspielen, auch in ein anderes Konto. Sie **ersetzt** alles (nach Rückfrage), nichts wird zusammengeführt. Die Datei wird vollständig geprüft, bevor etwas gelöscht wird; das Ersetzen läuft als eine Transaktion. Die Datei trägt eine Formatversion, damit spätere Versionen ältere Dateien umwandeln können. | S |
 
 ### 2.9 Website-Watcher
@@ -170,6 +180,7 @@ Die Architektur muss das später ermöglichen: zeitgesteuerte Jobs (Cron-Worker)
 | E-07 | Kalender | ICS-Dateien holt die API ab, entfernt vergangene Termine mit einem Textfilter und speichert sie 15 Minuten in D1. Serientermine rechnet der Browser mit ical.js aus. | Grosse Outlook-Kalender (~1 MB, über 100 Serien) brauchen dafür 60–120 ms CPU; Pages Functions im Gratis-Plan erlauben 10 ms. Der Abruf bleibt auf dem Server (CORS, Cache). |
 | E-08 | ToDo | Eine Tabelle `tasks` pro Benutzer; Tags und Schritte als JSON-Spalten am Task (keine eigenen Tabellen). Der Browser lädt alle Tasks auf einmal und filtert selbst. Erledigte Tasks löscht die API beim Laden der Liste, wenn sie älter als 3 Tage sind – ohne Cron-Job. | Bei einer persönlichen Liste (einige hundert Tasks) einfach und schnell; Tag-Statistik und Filter brauchen keine Abfragen. |
 | E-09 | Raumklima | Messungen in D1 (Tabelle `climate_readings`, eine Zeile pro Messung, Index auf Sensor und Zeit), nicht in Azure oder Neon. Stundenmittel rechnet SQLite bei der Abfrage. | Etwa 290 Zeilen pro Tag und Sensor – weit unter den Gratis-Grenzen von D1. Keine zweite Plattform, kein Kaltstart (Neon Free), Auswertung im selben Projekt. |
+| E-10 | Zettel | Anbindung über den MCP-Server von Zettel mit einem eigenen kleinen Client (`server/lib/mcp.ts`), ohne SDK. OAuth mit PKCE; Home registriert sich bei jedem Verbinden selbst als App. Tokens liegen mit AES-GCM verschlüsselt in D1 (Schlüssel: Secret `TOKEN_KEY`). Eine Sperre in D1 sorgt dafür, dass nur eine Anfrage die Tokens erneuert. | Zettel (noch Vorschau) bietet keine andere Schnittstelle, und nur Vollzugriff statt Leserecht. Refresh-Tokens können einmalig sein; ohne Sperre könnten gleichzeitige Anfragen die Verbindung trennen. |
 
 ## 6. Offene Fragen
 

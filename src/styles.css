@@ -2293,6 +2293,28 @@ input[aria-invalid="true"] {
   color: var(--accent);
 }
 
+/* Zettel: Artikel nach Abteilung */
+.zettel {
+  display: grid;
+  gap: 10px;
+}
+
+.zettel h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.zettel label.task-row {
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.zettel .task:not(.done) .task-title:hover {
+  text-decoration: none;
+}
+
 [data-theme="terminal"] .todo-panel {
   border: 1px solid var(--border);
   border-radius: 2px;

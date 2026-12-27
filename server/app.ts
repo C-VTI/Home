@@ -15,6 +15,7 @@ import { pageRoutes } from "./routes/pages";
 import { settingsRoutes } from "./routes/settings";
 import { taskRoutes } from "./routes/tasks";
 import { widgetRoutes } from "./routes/widgets";
+import { zettelRoutes } from "./routes/zettel";
 
 export const app = new Hono<AppEnv>().basePath("/api");
 
@@ -40,6 +41,7 @@ app.route("/icons", iconRoutes);
 app.route("/backup", backupRoutes);
 app.route("/sensors", sensorRoutes);
 app.route("/climate", climateRoutes);
+app.route("/zettel", zettelRoutes);
 
 app.onError((err, c) => {
   // z. B. unlesbares JSON → 400 statt 500

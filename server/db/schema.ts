@@ -216,3 +216,21 @@ export const climateReadings = sqliteTable(
   },
   (t) => [index("climate_sensor_time_idx").on(t.sensorId, t.measuredAt)],
 );
+
+/**
+ * Verbindung eines Benutzers zu Zettel (F-ZET-01). Die Tokens sind mit TOKEN_KEY verschlüsselt
+ * (server/lib/secretBox.ts).
+ */
+export const zettelConnections = sqliteTable("zettel_connections", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  clientId: text("client_id").notNull(),
+  accessToken: text("access_token").notNull(),
+  refreshToken: text("refresh_token"),
+  /** Ablauf des Access-Tokens. */
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  /** Solange erneuert eine Anfrage gerade die Tokens; andere warten. */
+  lockedUntil: integer("locked_until", { mode: "timestamp_ms" }),
+  createdAt: createdAt(),
+});

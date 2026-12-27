@@ -6,6 +6,7 @@ import {
   type Widget,
   type WidgetConfig,
 } from "../../shared/widgets";
+import type { ZettelList } from "../../shared/zettel";
 import { api, errorMessage } from "../api";
 import { knownTags, useTasks } from "../todo/store";
 import { TagInput } from "../todo/TaskBits";
@@ -198,6 +199,13 @@ export function WidgetSettings(props: { widget: Widget; actions: WidgetActions; 
         />
       )}
 
+      {widget.type === "zettel" && (
+        <ZettelListSelect
+          config={config as WidgetConfig["zettel"]}
+          onChange={(c) => setConfig(c)}
+        />
+      )}
+
       {widget.type === "weather" && (
         <PlaceSearch
           current={(config as WidgetConfig["weather"]).place}
@@ -330,6 +338,42 @@ function ClimateSettings(props: {
         </select>
       </label>
     </>
+  );
+}
+
+/** Zettel-Widget: welche Einkaufsliste (F-ZET-02). */
+function ZettelListSelect(props: {
+  config: WidgetConfig["zettel"];
+  onChange: (config: WidgetConfig["zettel"]) => void;
+}) {
+  const [lists, setLists] = useState<ZettelList[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    api<{ lists: ZettelList[] }>("/zettel/lists")
+      .then((r) => setLists(r.lists))
+      .catch((err) => setError(errorMessage(err)));
+  }, []);
+
+  if (error) return <p className="hint">{error}</p>;
+  if (!lists) return <p className="hint">Loading lists…</p>;
+  if (!lists.length) return <p className="hint">No shopping lists yet. Create one in the Zettel app first.</p>;
+  return (
+    <label>
+      List
+      <select
+        // Eine in Zettel gelöschte Liste erscheint als "nicht gewählt"
+        value={lists.some((l) => l.id === props.config.listId) ? props.config.listId! : ""}
+        required
+        onChange={(e) => props.onChange({ listId: e.target.value || null })}
+      >
+        <option value="">Choose a list…</option>
+        {lists.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.title} ({l.open} open)
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
